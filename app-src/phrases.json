@@ -1,0 +1,49 @@
+{
+"quick":[
+ {"id":"yes","i":"check","kk":"Иә","ru":"Да","en":"Yes"},
+ {"id":"no","i":"x","kk":"Жоқ","ru":"Нет","en":"No"}
+],
+"cats":[
+ {"id":"basic","kk":"Негізгі","ru":"Основное","en":"Basics","p":[
+  {"id":"thanks","i":"heart","kk":"Рахмет","ru":"Спасибо","en":"Thank you"},
+  {"id":"dunno","i":"help","kk":"Білмеймін","ru":"Не знаю","en":"I don't know"},
+  {"id":"wait","i":"clock","kk":"Күте тұрыңыз","ru":"Подождите, пожалуйста","en":"Please wait"},
+  {"id":"repeat","i":"repeat","kk":"Қайталаңызшы","ru":"Повторите, пожалуйста","en":"Please say it again"},
+  {"id":"got","i":"check2","kk":"Түсіндім","ru":"Понятно","en":"I understand"},
+  {"id":"notgot","i":"msgq","kk":"Түсінбедім","ru":"Мне непонятно","en":"I don't understand"}
+ ]},
+ {"id":"need","kk":"Қажеттілік","ru":"Нужды","en":"Needs","p":[
+  {"id":"water","i":"drop","kk":"Су беріңізші","ru":"Дайте, пожалуйста, воды","en":"Some water, please"},
+  {"id":"food","i":"food","kk":"Қарным ашты","ru":"Хочу есть","en":"I'm hungry"},
+  {"id":"wc","i":"door","kk":"Дәретханаға барғым келеді","ru":"Мне нужно в туалет","en":"I need the toilet"},
+  {"id":"turn","i":"rotate","kk":"Аунатып жатқызыңызшы","ru":"Переверните меня, пожалуйста","en":"Please turn me over"},
+  {"id":"cold","i":"snow","kk":"Мен тоңып тұрмын","ru":"Мне холодно","en":"I'm cold"},
+  {"id":"hot","i":"sun","kk":"Маған ыстық","ru":"Мне жарко","en":"I'm hot"},
+  {"id":"rest","i":"moon","kk":"Демалғым келеді","ru":"Хочу отдохнуть","en":"I want to rest"},
+  {"id":"window","i":"window","kk":"Терезені ашыңызшы","ru":"Откройте окно, пожалуйста","en":"Please open the window"},
+  {"id":"light","i":"bulb","kk":"Жарықты өшіріңізші","ru":"Выключите свет, пожалуйста","en":"Please turn off the light"}
+ ]},
+ {"id":"health","kk":"Денсаулық","ru":"Здоровье","en":"Health","p":[
+  {"id":"pain","i":"zap","kk":"Ауырып тұрмын","ru":"Мне больно","en":"I'm in pain"},
+  {"id":"head","i":"frown","kk":"Басым ауырып тұр","ru":"Болит голова","en":"I have a headache"},
+  {"id":"breath","i":"wind","kk":"Тыныс алу қиын","ru":"Мне трудно дышать","en":"It's hard to breathe"},
+  {"id":"meds","i":"pill","kk":"Дәрімді беріңізші","ru":"Дайте моё лекарство","en":"My medicine, please"},
+  {"id":"doctor","i":"cross","kk":"Дәрігерді шақырыңызшы","ru":"Позовите врача","en":"Please call a doctor"},
+  {"id":"fine","i":"smile","kk":"Мен жақсымын","ru":"Я в порядке","en":"I'm fine"},
+  {"id":"tired","i":"battery","kk":"Шаршадым","ru":"Нет сил","en":"I'm tired"}
+ ]},
+ {"id":"talk","kk":"Сөйлесу","ru":"Общение","en":"Talk","p":[
+  {"id":"hello","i":"wave","kk":"Сәлеметсіз бе!","ru":"Здравствуйте!","en":"Hello!"},
+  {"id":"bye","i":"out","kk":"Сау болыңыз","ru":"До свидания","en":"Goodbye"},
+  {"id":"how","i":"msg","kk":"Қалайсыз?","ru":"Как вы?","en":"How are you?"},
+  {"id":"love","i":"heart","kk":"Сізді жақсы көремін","ru":"Я вас люблю","en":"I love you"},
+  {"id":"helpme","i":"buoy","kk":"Маған көмектесіңізші","ru":"Помогите мне, пожалуйста","en":"Please help me"},
+  {"id":"phone","i":"phone","kk":"Телефонды беріңізші","ru":"Дайте телефон, пожалуйста","en":"My phone, please"},
+  {"id":"tv","i":"tv","kk":"Теледидарды қосыңызшы","ru":"Включите телевизор, пожалуйста","en":"Please turn on the TV"}
+ ]}
+],
+"extra":[
+ {"id":"sos","kk":"Көмектесіңіз! Маған көмек керек!","ru":"Помогите! Мне нужна помощь!","en":"Help! I need help!"},
+ {"id":"test","kk":"Сәлеметсіз бе! Мен осы қосымша арқылы сөйлеймін.","ru":"Здравствуйте! Я говорю с помощью этого приложения.","en":"Hello! I am speaking with this app."}
+]
+}

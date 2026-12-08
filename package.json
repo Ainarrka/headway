@@ -1,0 +1,22 @@
+{
+  "name": "headway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HeadWay: a low-cost head mouse (ESP32 + MPU6050) and a Kazakh / Russian / English speech app for people who cannot use their hands.",
+  "scripts": {
+    "build:web": "python3 app-src/build.py",
+    "android:add": "cap add android",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor \"#1f2937\" --iconBackgroundColorDark \"#1f2937\" --splashBackgroundColor \"#e9e2d3\" --splashBackgroundColorDark \"#1f2937\"",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.3"
+  },
+  "license": "MIT"
+}

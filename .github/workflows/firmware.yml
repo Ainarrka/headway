@@ -1,0 +1,40 @@
+# Checks that the head mouse firmware compiles for a classic ESP32 (DevKit V1)
+# and keeps the compiled binaries as an artifact.
+name: Firmware (ESP32)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install the ESP32 core 2.0.17 and the BLE mouse library
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli config set library.enable_unsafe_install true
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@2.0.17
+          arduino-cli lib install --git-url https://github.com/T-vK/ESP32-BLE-Mouse.git
+
+      - name: Compile HeadWayMouse
+        run: arduino-cli compile --fqbn esp32:esp32:esp32 --warnings default --export-binaries firmware/HeadWayMouse
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HeadWayMouse-esp32-firmware
+          path: firmware/HeadWayMouse/build/

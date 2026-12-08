@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.ainarrka.headway",
+  "appName": "HeadWay",
+  "webDir": "app",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
