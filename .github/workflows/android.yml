@@ -58,14 +58,23 @@ jobs:
       - name: Signing key (the same key every time, so a new APK installs over the old one)
         env:
           DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+          # SHA-256 of the project's certificate. A fingerprint is public, so it can live here.
+          KEY_SHA256: 8A:86:05:09:6E:B0:61:28:48:9E:BE:94:F3:5B:40:94:B0:A8:AD:C5:8B:68:CE:F5:A6:C2:F4:30:64:0E:25:AB
         run: |
-          if [ -n "$DEBUG_KEYSTORE" ]; then
-            dir="${ANDROID_USER_HOME:-$HOME/.android}"
-            mkdir -p "$dir"
-            echo "$DEBUG_KEYSTORE" | base64 -d > "$dir/debug.keystore"
+          dir="${ANDROID_USER_HOME:-$HOME/.android}"
+          ks="$dir/debug.keystore"
+          if [ -z "$DEBUG_KEYSTORE" ]; then
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret, so this APK gets a new key: remove the old app before installing it."
+            exit 0
+          fi
+          mkdir -p "$dir"
+          # keep only base64 characters, in case spaces or line breaks were pasted with the key
+          printf '%s' "$DEBUG_KEYSTORE" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$ks" 2>/dev/null || true
+          if keytool -list -v -keystore "$ks" -storepass android -alias androiddebugkey 2>/dev/null | grep -q "SHA256: $KEY_SHA256"; then
             echo "Using the project's signing key."
           else
-            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret, so this APK gets a new key: remove the old app before installing it."
+            mv "$ks" "$RUNNER_TEMP/not-the-project-key.keystore" 2>/dev/null || true
+            echo "::warning::The ANDROID_DEBUG_KEYSTORE secret is not the project's key, so this APK gets a new key. Paste the key again in Settings, Secrets and variables, Actions."
           fi
 
       - name: Build the APK
