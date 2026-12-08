@@ -17,6 +17,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Attach the APK to this existing release (for example v0.1.0). Leave empty for a test build.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -52,8 +57,10 @@ jobs:
         run: npx cap sync android
 
       - name: Version number (every new APK gets a bigger number)
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then name="${GITHUB_REF_NAME#v}"; else name="0.1.${GITHUB_RUN_NUMBER}"; fi
+          if [ -n "$TAG" ]; then name="${TAG#v}"; else name="0.1.${GITHUB_RUN_NUMBER}"; fi
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${name}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
@@ -64,21 +71,25 @@ jobs:
           # SHA-256 of the project's certificate. A fingerprint is public, so it can live here.
           KEY_SHA256: 8A:86:05:09:6E:B0:61:28:48:9E:BE:94:F3:5B:40:94:B0:A8:AD:C5:8B:68:CE:F5:A6:C2:F4:30:64:0E:25:AB
         run: |
-          dir="${ANDROID_USER_HOME:-$HOME/.android}"
-          ks="$dir/debug.keystore"
+          ks="$RUNNER_TEMP/headway-debug.keystore"
           if [ -z "$KEY_PASSWORD" ]; then
             echo "::warning::No ANDROID_KEY_PASSWORD secret, so this APK gets a new key: remove the old app before installing it."
             exit 0
           fi
-          mkdir -p "$dir"
           PASS="$(printf '%s' "$KEY_PASSWORD" | tr -d '[:space:]')" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
             -in .github/signing/debug.keystore.enc -out "$ks" -pass env:PASS 2>/dev/null || true
-          if keytool -list -v -keystore "$ks" -storepass android -alias androiddebugkey 2>/dev/null | grep -q "SHA256: $KEY_SHA256"; then
-            echo "Using the project's signing key."
-          else
-            mv "$ks" "$RUNNER_TEMP/not-the-project-key.keystore" 2>/dev/null || true
+          if ! keytool -list -v -keystore "$ks" -storepass android -alias androiddebugkey 2>/dev/null | grep -q "SHA256: $KEY_SHA256"; then
             echo "::warning::ANDROID_KEY_PASSWORD does not open the project's key, so this APK gets a new key. Paste the password again in Settings, Secrets and variables, Actions."
+            exit 0
           fi
+          # debug builds are signed with this file (password android, alias AndroidDebugKey are the defaults)
+          printf '%s\n' '' \
+            '// HeadWay CI: sign with the project key, so a new APK installs over the old one' \
+            'android { signingConfigs { debug { storeFile file(System.getenv("HEADWAY_KEYSTORE")) } } }' \
+            >> android/app/build.gradle
+          echo "HEADWAY_KEYSTORE=$ks" >> "$GITHUB_ENV"
+          echo "EXPECTED_CERT=$(printf '%s' "$KEY_SHA256" | tr -d ':' | tr 'A-F' 'a-f')" >> "$GITHUB_ENV"
+          echo "Using the project's signing key."
 
       - name: Build the APK
         working-directory: android
@@ -89,10 +100,15 @@ jobs:
       - name: Name the file
         run: cp android/app/build/outputs/apk/debug/app-debug.apk HeadWay.apk
 
-      - name: Show the signing certificate
+      - name: Check the signing certificate
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
-          "$apksigner" verify --print-certs HeadWay.apk | grep -E "DN|SHA-256"
+          certs="$("$apksigner" verify --print-certs HeadWay.apk)"
+          echo "$certs" | grep -E "DN|SHA-256"
+          if [ -n "$EXPECTED_CERT" ] && ! echo "$certs" | grep -q "SHA-256 digest: $EXPECTED_CERT"; then
+            echo "::error::The APK is not signed with the project key."
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -101,8 +117,10 @@ jobs:
           retention-days: 90
 
       - name: Attach to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.release_tag != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name || inputs.release_tag }}
           files: HeadWay.apk
+          overwrite_files: true
           generate_release_notes: true
