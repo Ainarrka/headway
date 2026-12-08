@@ -140,6 +140,7 @@ firmware/                ESP32 head mouse firmware and the assembly guide
 assets/                  Android icon and splash screen
 docs/                    logo and screenshots
 .github/workflows/       Android APK build, firmware compile check, website
+.github/signing/         the APK signing key, encrypted (its password is a repository secret)
 capacitor.config.json    Android app settings (Capacitor)
 ```
 
