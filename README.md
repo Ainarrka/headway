@@ -81,7 +81,8 @@ The sensor lies flat on top of the headband, chip up, with the **Y** arrow point
 - Reads the raw MPU6050 data over I²C and converts head rotation speed (yaw, pitch) into cursor movement.
 - A dead zone removes tremor, exponential smoothing removes jitter, an acceleration curve gives precise slow movements and fast long ones.
 - The gyroscope zero is calibrated at start (2 s, head still) and slowly re-adjusted when the head is still, so the cursor does not drift.
-- Head tilt (from the accelerometer) works as buttons: right = left click, left = right click (Back on Android), holding the right tilt for 2 s pauses the cursor. The cursor freezes during a tilt so the click lands where the person aimed.
+- Head tilt works as buttons: right = left click, left = right click (Back on Android), holding the right tilt for 2 s pauses the cursor, holding the left tilt for 1.2 s starts scrolling by nodding. The cursor freezes during a tilt so the click lands where the person aimed.
+- Tilt is measured from the head position at calibration (gyroscope and accelerometer together), so it is designed to work sitting, reclined or lying on the back. Checked in a simulation of head movements, not yet on hardware.
 - The BOOT button lets a helper recalibrate (short press) or pause (long press). The LED shows calibration, waiting and connected states.
 - All settings (sensitivity, dead zone, axes, tilt angle) are at the top of the file, with a debug mode that prints the axes.
 
