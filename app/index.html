@@ -1245,7 +1245,7 @@ function talkStep(now){if(!talkSeen()){talkOn=false;return}
   if(spk)p+=3*Math.sin(now/170);
   const k=1-Math.exp(-dt*7);tp.yaw+=(y-tp.yaw)*k;tp.pitch+=(p-tp.pitch)*k;
   const z=.475*Math.min(1.08,r.width/r.height),w=tp.wave,e=Math.max(0,Math.min(1,(w-.35)/.65));
-  talk.draw({view:-32,tilt:15,zoom:z,x:.05,y:-.2,yaw:tp.yaw,pitch:tp.pitch,dens:16,wave:w<0?0:w*3.6,waveAmp:w<0?0:1-e*e*(3-2*e)});
+  talk.draw({view:-32,tilt:15,zoom:z,x:.05,y:-.09,yaw:tp.yaw,pitch:tp.pitch,dens:16,wave:w<0?0:w*3.6,waveAmp:w<0?0:1-e*e*(3-2*e)});
   if(spk||w>=0||Math.abs(y-tp.yaw)>.05||Math.abs(p-tp.pitch)>.05)requestAnimationFrame(talkStep);else talkOn=false}
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&$('#gate').hidden){aimT={x:e.clientX,y:e.clientY};if(talk)talkHead()}},{passive:true});
 ['resize','hashchange'].forEach(n=>addEventListener(n,()=>requestAnimationFrame(talkHead)));
