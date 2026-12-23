@@ -39,14 +39,30 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .lang{display:flex}.lang button{min-width:50px;min-height:48px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;border-bottom:2px solid transparent}
 .lang [aria-pressed=true]{border-color:var(--ink);font-weight:500}
 
-/* opening */
-.hero{position:relative;min-height:min(100svh,1000px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);overflow:hidden}
-.hero .txt{align-self:end;padding:130px 0 clamp(40px,6vw,84px) var(--x);position:relative;z-index:2}
-.hero .lead{margin:26px 0 34px;max-width:27em}
-.stage{position:relative;min-height:640px}
-.stage canvas,.stage .still{position:absolute;inset:0 -4% 0 18%;width:86%;height:100%}
-.stage .still{object-fit:contain;object-position:50% 100%}
-.phone{position:absolute;left:6%;bottom:clamp(40px,6vw,84px);width:clamp(236px,20vw,300px);aspect-ratio:300/600;border-radius:34px;background:var(--ink);padding:9px;z-index:2;user-select:none;-webkit-user-select:none}
+/* film: one head stays on screen while the text scrolls past it */
+.film{position:relative;--fg:var(--ink);--fm:var(--mut);background:var(--stone);color:var(--fg);transition:background-color .6s,color .6s}
+.film.night{--fg:#f4f4f0;--fm:#b9bab5;background:var(--ink)}
+.film .mut{color:var(--fm);transition:color .6s}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.pin canvas,.over{position:absolute;inset:0;width:100%;height:100%}.over{pointer-events:none;z-index:1}
+.film>.txt{position:absolute;inset:0 auto auto 0;height:100vh;height:100svh;width:44%;display:flex;flex-direction:column;justify-content:flex-end;padding:100px 0 clamp(40px,6vw,84px) var(--x);z-index:3;pointer-events:none}
+.film>.txt>*{pointer-events:auto}
+.film>.txt .lead{margin:26px 0 34px;max-width:27em}
+.film h1{font-size:clamp(46px,min(5.7vw,11vh),100px)}
+.scenes{position:relative;z-index:2;pointer-events:none}
+.sc{min-height:115vh;display:flex;align-items:center;padding:0 var(--x)}
+.cap{width:36%;max-width:620px}.cap h2+p{margin-top:24px}.cap p{pointer-events:auto}
+.mid{font-size:clamp(38px,4.3vw,68px)}
+.cap figure,.flatimg{display:none}
+.sc[data-s=device]{min-height:190vh;align-items:flex-start;position:relative}
+.hold{position:sticky;top:0;height:100vh;height:100svh;width:100%}
+.sc[data-s=device] .cap{padding-top:16vh}
+.arc2{fill:none;stroke-linecap:round}
+.w{display:inline-block;overflow:clip;overflow-clip-margin:.18em;vertical-align:top;margin-bottom:-.12em;padding-bottom:.12em}.w i{display:inline-block;font-style:normal;translate:0 115%;transition:translate .75s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n)*45ms)}
+.in .w i{translate:0 0}
+.rise{opacity:0;translate:0 46px;transition:opacity .7s,translate .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--n,0)*90ms)}.rise.in{opacity:1;translate:0 0}
+.rise polyline{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s .3s cubic-bezier(.3,0,.5,1)}.rise.in polyline{stroke-dashoffset:0}
+.phone{position:absolute;left:47%;bottom:clamp(40px,6vw,84px);width:clamp(216px,min(19vw,40vh),300px);transition:translate .8s cubic-bezier(.5,0,.2,1),opacity .5s;aspect-ratio:300/600;border-radius:34px;background:var(--ink);padding:9px;z-index:2;user-select:none;-webkit-user-select:none}
 .scr{position:relative;height:100%;border-radius:26px;overflow:hidden;background:var(--stone);display:grid;grid-template-rows:minmax(0,1fr) auto auto;font-size:15px;line-height:1.15}
 .say{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:16px 12px}
 .say span{align-self:flex-start;background:var(--paper);padding:9px 12px;border-radius:5px 5px 5px 0}
@@ -60,16 +76,14 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .cur{position:absolute;left:0;top:0;width:34px;height:40px;pointer-events:none;z-index:3;will-change:transform}
 .ctl{position:absolute;right:var(--x);bottom:clamp(40px,6vw,84px);z-index:3;background:var(--stone)}
 
+.film.night .phone{translate:0 120%;opacity:0}
+.scr button{position:relative}.scr button.fill{background-image:linear-gradient(#b9c4ff,#b9c4ff)!important;background-repeat:no-repeat!important;background-size:var(--f) 100%!important}
+.say b{transform-origin:100% 100%}.say b.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{scale:.3;opacity:0}}
+.cur.off path{fill:#fbfbf9;stroke:#1b1c1e}.ringp{position:absolute;left:0;top:0;width:64px;height:64px;margin:-26px 0 0 -26px;pointer-events:none;z-index:3;opacity:0}
+
 /* movements */
-.moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,5vw,80px);border-top:1px solid var(--ink)}
-.moves li{border-left:1px solid var(--line);padding:0 clamp(14px,1.6vw,28px) 6px;display:flex;flex-direction:column}
-.moves li:first-child{border-left:0}
-.moves figure{position:relative;margin-bottom:22px}
-.moves svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.moves p{margin-top:8px;color:var(--mut)}
 .arc{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,110px);align-items:end}
-.also{align-items:start;margin-top:clamp(36px,4vw,64px);border-top:1px solid var(--ink);padding-top:22px}
 
 /* signal */
 .dark{background:var(--ink);color:#f4f4f0}.dark .mut{color:#b9bab5}.dark :focus-visible{outline-color:#9fb0ff}
@@ -83,17 +97,13 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .note{font-size:16px;margin-top:26px;max-width:52em}
 
 /* device */
-.dev{border-bottom:1px solid var(--ink);position:relative;margin:min(-5vw,-20px) calc(-1*var(--x)) 0}
-.dev img{width:100%;max-width:1500px;margin-inline:auto}
-.lab{position:absolute;padding-top:10px;border-top:1px solid var(--ink);width:clamp(180px,20vw,290px);line-height:1.35}
+.lab{position:absolute;width:clamp(180px,17vw,270px);line-height:1.35}
 .lab b{display:block;font-weight:400;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.015em}
 .lab span{color:var(--mut);font-size:17px}
-.lab::before{content:"";position:absolute;top:-1px;height:1px;background:var(--ink)}
-.lab::after{content:"";position:absolute;top:-6px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
-.l1{right:5vw;top:27%}.l1::before{right:100%;width:var(--w1)}.l1::after{right:calc(100% + var(--w1))}
-.l2{right:5vw;top:62%}.l2::before{right:100%;width:var(--w2)}.l2::after{right:calc(100% + var(--w2))}
-.l3{left:5vw;top:44%}.l3::before{left:100%;width:var(--w3)}.l3::after{left:calc(100% + var(--w3))}
-.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,6vw,110px);padding-top:clamp(56px,7vw,110px)}
+.l1{right:0;top:13vh}.l2{right:0;top:47vh}.l3{left:0;bottom:clamp(40px,6vw,84px)}
+.lab{opacity:0;transition:opacity .5s}.night .lab{opacity:1}.night .l1{transition-delay:.4s}.night .l2{transition-delay:.7s}.night .l3{transition-delay:1s}
+.lab span{color:var(--fm)}
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,6vw,110px)}
 .big{font-size:clamp(60px,6.7vw,118px);font-weight:300;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
 .rows div{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:16px 0}.rows div:first-child{border-color:var(--ink)}
 .rows a{display:inline-block;padding:12px 0;margin:-12px 0}.rows dd{color:var(--mut);white-space:nowrap}
@@ -110,7 +120,11 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .red :focus-visible{outline-color:#fff}
 .red ol{margin:clamp(34px,4vw,60px) 0 clamp(56px,7vw,110px)}.red li{border-top:1px solid #ffffff80;padding:20px 0 24px}
 .red li p{margin-top:6px;max-width:34em}
-.red img{align-self:end;justify-self:center;width:min(100%,400px);border-radius:38px 38px 0 0;border:11px solid var(--ink);border-bottom:0}
+.red img{position:relative;align-self:end;justify-self:center;width:min(100%,400px);border-radius:38px 38px 0 0;border:11px solid var(--ink);border-bottom:0}
+
+.rings{align-self:end;justify-self:center;position:relative;width:min(100%,400px)}.rings img{width:100%}
+.rings::before,.rings::after{content:"";position:absolute;left:50%;top:32%;width:130%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid #fff;opacity:0}.rings.in::before,.rings.in::after{animation:ring 2s cubic-bezier(.2,.6,.4,1) 2}.rings.in::after{animation-delay:.8s}
+@keyframes ring{0%{scale:.35;opacity:.9}100%{scale:1.7;opacity:0}}
 
 /* status */
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,110px);margin-top:clamp(36px,4vw,64px)}
@@ -118,41 +132,55 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}
 .stat li::before{content:"";position:absolute;left:3px;top:23px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
 .stat .ok li::before{background:var(--ink)}
 .stat h3{margin-bottom:16px}
-.end{background:var(--acc);color:#fff}.end :focus-visible{outline-color:#fff}
+.end{background:var(--acc);color:#fff;position:relative;overflow:hidden}.end>:not(canvas){position:relative}.end canvas{position:absolute;right:0;top:0;width:40%;height:100%}.end :focus-visible{outline-color:#fff}
 .end h2{max-width:14em;margin-bottom:clamp(36px,5vw,72px)}
 .end .btn{border-color:#fff;color:#fff}.end .btn:hover{background:#fff;color:var(--ink)}.end .btn.p{background:#fff;color:var(--ink)}.end .btn.p:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 footer{background:var(--acc);color:#fff;padding:26px var(--x) 34px;display:flex;flex-wrap:wrap;gap:8px 32px;font-size:16px;border-top:1px solid #ffffff66}
 footer a{padding:12px 0}footer span{padding:12px 0;margin-right:auto}
 
-@media(max-width:1100px){
- .lab{position:static;width:auto;margin:0 var(--x);padding:16px 0;border-color:var(--line)}.lab::before,.lab::after{display:none}
-}
 @media(max-width:1000px){
- .hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero .txt{padding:112px var(--x) 0}
- .stage{min-height:0;height:clamp(500px,92vw,760px)}
- .phone{bottom:0;left:var(--x);border-radius:30px 30px 0 0;border-bottom:0;padding-bottom:0;aspect-ratio:300/560}.scr{border-radius:22px 22px 0 0}
- .stage canvas,.stage .still{inset:0 0 0 auto;width:80%}
- .ctl{bottom:20px}
- .moves{grid-template-columns:1fr 1fr}.moves li{padding:0 20px 34px;border-bottom:1px solid var(--line)}.moves li:nth-child(odd){border-left:0;padding-left:0}
+ .film{overflow:clip}
+ .film>.txt{position:relative;height:auto;width:auto;padding:112px var(--x) 0;background:var(--stone)}
+ .phone{left:var(--x);bottom:44svh;width:min(58vw,300px);max-width:44svh;scale:.86;transform-origin:0 100%}
+ .ctl{bottom:auto;top:calc(56svh - 58px);z-index:3}
+ .sc,.sc[data-s=device]{min-height:0;display:block;padding:0}
+ .sc:not([data-s=device]){height:102vh;height:102svh}
+ .cap{width:auto;max-width:none;position:relative;background:var(--stone);padding:26px var(--x) 34px;border-top:1px solid var(--ink);min-height:40svh}
+ .sc[data-s=how]{height:auto;padding-bottom:50svh;margin-top:-40svh}
+ .sc[data-s=device]{margin-top:30svh}
+ .night .cap,.night .lab{background:var(--ink)}.night .cap{border-color:#74757a}.sc[data-s=device] .cap{padding-top:26px;min-height:0}
+ .cap,.lab{transition:background-color .6s}
+ .hold{position:static;height:auto}.night .lab{transition-delay:0s}
+ .lab{position:static;opacity:1;width:auto;padding:16px var(--x);border-top:1px solid #74757a}
  .half,.price,.stat{grid-template-columns:minmax(0,1fr)}
  .path{grid-template-columns:1fr;border-left:2px solid #74757a;margin-left:7px}.path li{border:0;padding:0 0 32px 28px}.path li:last-child{padding-bottom:0}.path li::before{left:-8px;top:7px}
  .facts{grid-template-columns:1fr 1fr}
- .l1{border-color:var(--ink)}
 }
 @media(max-width:700px){
  .top nav{display:none}.lang button{min-width:46px}
- .hero .btn{flex:1 1 100%}
- .phone{width:212px}.stage canvas,.stage .still{width:96%;right:-30%}
+ .film>.txt .btn{flex:1 1 100%}
  .scr{font-size:14px}.say b{font-size:21px}.scr button{min-height:54px;padding:6px 9px}
  .ctl{min-height:52px;padding:8px 16px;font-size:16px}
- .dev{overflow:clip}.hero{overflow:clip}.dev img{width:150%;max-width:none;margin-left:-22%}
  .shots{grid-template-columns:1fr;gap:56px}.shot img{width:min(100%,320px);border-radius:32px;border-width:9px}
  .facts{grid-template-columns:1fr}
- .red{grid-template-columns:1fr}.red ol{margin-bottom:20px}.red img{width:290px}
+ .red{grid-template-columns:1fr}.red ol{margin-bottom:20px}.rings{width:290px}
  .rows a{display:inline-block;padding:12px 0;margin:-12px 0}.rows dd{white-space:normal;text-align:right}
+ .end{padding-bottom:88vw}.end canvas{width:100%;height:88vw;top:auto;bottom:0}
 }
-@media(max-width:430px){.moves{grid-template-columns:1fr}.moves li{border-left:0;padding:0 0 28px}.moves li+li{padding-top:20px}.moves figure{width:min(100%,300px)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.say b{transition:none}}
+/* no motion wanted, or no WebGL: the same content as still pictures */
+.flat .film{background:var(--paper)}
+.flat .pin{position:relative;background:var(--stone)}.flat .pin .still{position:absolute;right:-4%;bottom:0;width:50%;height:92%;object-fit:contain;object-position:50% 100%}
+.flat .over,.flat .ctl,.flat .ringp{display:none}
+.flat .scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:clamp(72px,9vw,150px) var(--x);gap:0 clamp(20px,3vw,48px)}
+.flat .sc,.flat .sc[data-s=device]{display:block;min-height:0;height:auto;padding:0;margin:0}.flat .cap,.flat .night .cap{width:auto;max-width:none;background:none;border:0;padding:0;min-height:0}
+.flat .sc[data-s=how],.flat .sc[data-s=dwell],.flat .sc[data-s=device]{grid-column:1/-1;margin-bottom:60px}.flat .sc[data-s=dwell]{margin-top:50px}
+.flat .cap figure{display:block;position:relative;margin-bottom:20px}.flat .cap figure svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flat .mid{font-size:clamp(23px,1.9vw,30px);letter-spacing:-.015em;line-height:1.2}.flat .cap .lead{font-size:18px}
+.flat .flatimg{display:block;margin:20px auto 0}.flat .hold{position:static;height:auto}.flat .lab{position:static;opacity:1;width:auto;padding:14px 0;border-top:1px solid var(--line);background:none}
+.flat .end canvas{display:none}
+@media(max-width:1000px){.flat .scenes{grid-template-columns:1fr 1fr}.flat .pin{height:76svh}.flat .pin .still{width:80%;right:-22%}.flat .phone{top:auto;bottom:0}}
+@media(max-width:430px){.flat .scenes{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.say b,.film,.film .mut,.phone{transition:none}}
 </style>
 </head>
 <body>
@@ -163,34 +191,37 @@ footer a{padding:12px 0}footer span{padding:12px 0;margin-right:auto}
 </header>
 
 <main id="top">
-<section class="hero">
-  <div class="txt">
+<div class="film" id="film">
+<section class="txt">
     <h1 data-i="h1">Turn your head. Say what you need.</h1>
     <p class="lead" data-i="lead">HeadWay is a small head mouse and a speech app for people who cannot use their hands, and sometimes cannot speak: after a stroke or a spinal cord injury, with cerebral palsy or ALS.</p>
     <div class="btns"><a class="btn p" href="../" data-app data-i="open">Open the app</a><a class="btn" href="https://github.com/Ainarrka/headway/releases/latest/download/HeadWay.apk" data-i="apk">Download for Android</a></div>
-  </div>
-  <div class="stage" id="stage">
-    <canvas id="bust" role="img" aria-label="A head wearing headphones with a small sensor on top. As it turns, the cursor on the phone moves." data-a="bustA"></canvas>
-    <div class="phone"><div class="scr" id="scr">
-      <div class="say"><span data-i="d0">Do you need anything?</span><b id="said"></b></div>
-      <div class="yn2"><button data-p="yes" data-i="yes">Yes</button><button data-p="no" data-i="no">No</button></div>
-      <div class="t2" id="t2"><button data-p="water" data-i="p1">Some water, please</button><button data-p="window" data-i="p2">Please open the window</button><button data-p="love" data-i="p3">I love you</button><button data-p="rest" data-i="p4">I want to rest</button></div>
-      <svg class="cur" id="cur" viewBox="0 0 44 52" aria-hidden="true"><path d="M3 3v38l10-9 7 16 8-3.5-7-15.5h14z" fill="#2447ff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
-    </div></div>
-    <button class="btn ctl" id="ctl" data-i="pause">Pause</button>
-  </div>
-</section>
-
-<section class="band paper" id="how">
-  <div class="half"><h2 data-i="how">Four movements are the whole controller</h2><p class="lead mut" data-i="howP">There is nothing to hold and nothing to learn by heart. The phone sees HeadWay as an ordinary Bluetooth mouse, so it also works in other apps, not only in ours.</p></div>
-  <ul class="moves">
-    <li><figure><img src="img/turn.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M108 330c58 34 148 34 206-4M314 326l-27 1M314 326l-12 24"/></svg></figure><h3 data-i="m1">Turn or nod</h3><p data-i="m1p">The cursor moves. Slow turns are precise, fast turns carry it further.</p></li>
-    <li><figure><img src="img/click.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M323 9A148 148 0 0 1 393 125M393 125l-19-18M393 125l15-21"/></svg></figure><h3 data-i="m2">Tilt right and back</h3><p data-i="m2p">A press. The cursor freezes while the head is tilted, so the press lands where the person aimed.</p></li>
-    <li><figure><img src="img/back.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M77 9A148 148 0 0 0 7 125M7 125l19-18M7 125l-15-21"/></svg></figure><h3 data-i="m3">Tilt left and back</h3><p data-i="m3p">The right mouse button. On Android it means “Back”.</p></li>
-    <li><figure><img src="img/click.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="352" cy="318" r="30" fill="none" stroke="#cfcfc7" stroke-width="4"/><path class="arc" d="M352 288a30 30 0 1 1-30 30"/><text x="352" y="327" text-anchor="middle" font-size="24" fill="#1b1c1e">2</text></svg></figure><h3 data-i="m4">Hold right for 2 seconds</h3><p data-i="m4p">Pause. The person can rest, eat or look around. The same movement turns the cursor on again.</p></li>
-  </ul>
-  <div class="half also"><h3 data-i="alt">If tilting is hard</h3><p class="mut" data-i="altP">Keep the cursor on a button and the app presses it for you. The button fills with colour while the time runs, from 0.8 to 2.5 seconds, as you choose. A finger or a regular mouse works too.</p></div>
-</section>
+  </section>
+<div class="pin" id="stage">
+  <canvas id="bust" role="img" aria-label="A head wearing headphones with a small sensor on top. As it turns, the cursor on the phone moves." data-a="bustA"></canvas>
+  <svg class="over" id="over" aria-hidden="true"></svg>
+  <div class="phone"><div class="scr" id="scr">
+    <div class="say"><span data-i="d0">Do you need anything?</span><b id="said"></b></div>
+    <div class="yn2"><button data-p="yes" data-i="yes">Yes</button><button data-p="no" data-i="no">No</button></div>
+    <div class="t2" id="t2"><button data-p="water" data-i="p1">Some water, please</button><button data-p="window" data-i="p2">Please open the window</button><button data-p="love" data-i="p3">I love you</button><button data-p="rest" data-i="p4">I want to rest</button></div>
+    <svg class="cur" id="cur" viewBox="0 0 44 52" aria-hidden="true"><path d="M3 3v38l10-9 7 16 8-3.5-7-15.5h14z" fill="#2447ff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+    <svg class="ringp" id="ringp" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#2447ff" stroke-width="5" stroke-dasharray="170" transform="rotate(-90 32 32)"/></svg>
+  </div></div>
+  <button class="btn ctl" id="ctl" data-i="pause">Pause</button>
+</div>
+<div class="scenes" id="scenes">
+<section class="sc" data-s="how" id="how"><div class="cap"><h2 data-i="how">Four movements are the whole controller</h2><p class="lead mut" data-i="howP">There is nothing to hold and nothing to learn by heart. The phone sees HeadWay as an ordinary Bluetooth mouse, so it also works in other apps, not only in ours.</p></div></section>
+<section class="sc" data-s="turn"><div class="cap"><figure><img src="img/turn.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M108 330c58 34 148 34 206-4M314 326l-27 1M314 326l-12 24"/></svg></figure><h2 class=mid data-i="m1">Turn or nod</h2><p class=lead data-i="m1p">The cursor moves. Slow turns are precise, fast turns carry it further.</p></div></section>
+<section class="sc" data-s="click"><div class="cap"><figure><img src="img/click.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M323 9A148 148 0 0 1 393 125M393 125l-19-18M393 125l15-21"/></svg></figure><h2 class=mid data-i="m2">Tilt right and back</h2><p class=lead data-i="m2p">A press. The cursor freezes while the head is tilted, so the press lands where the person aimed.</p></div></section>
+<section class="sc" data-s="back"><div class="cap"><figure><img src="img/back.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M77 9A148 148 0 0 0 7 125M7 125l19-18M7 125l-15-21"/></svg></figure><h2 class=mid data-i="m3">Tilt left and back</h2><p class=lead data-i="m3p">The right mouse button. On Android it means “Back”.</p></div></section>
+<section class="sc" data-s="pause"><div class="cap"><figure><img src="img/click.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="352" cy="318" r="30" fill="none" stroke="#cfcfc7" stroke-width="4"/><path class="arc" d="M352 288a30 30 0 1 1-30 30"/><text x="352" y="327" text-anchor="middle" font-size="24" fill="#1b1c1e">2</text></svg></figure><h2 class=mid data-i="m4">Hold right for 2 seconds</h2><p class=lead data-i="m4p">Pause. The person can rest, eat or look around. The same movement turns the cursor on again.</p></div></section>
+<section class="sc" data-s="dwell"><div class="cap"><h2 class=mid data-i="alt">If tilting is hard</h2><p class="lead" data-i="altP">Keep the cursor on a button and the app presses it for you. The button fills with colour while the time runs, from 0.8 to 2.5 seconds, as you choose. A finger or a regular mouse works too.</p></div></section>
+<section class="sc" data-s="device" id="device"><div class="hold"><div class="cap"><h2 data-i="dev">Built on headphones you already own</h2><p class="lead mut" data-i="devP">A sensor and a small board on a headband, joined by four wires. The first version is assembled without soldering, and the code and instructions are open.</p><img class="flatimg" src="img/device.webp" width="1600" height="1000" alt="" loading="lazy"></div>
+  <div class="lab l1"><b data-i="l1">Sensor, MPU6050</b><span data-i="l1p">Lies flat on top, the arrow facing forward</span></div>
+  <div class="lab l2"><b data-i="l2">ESP32 board</b><span data-i="l2p">Reads the sensor and talks to the phone. The BOOT button lets a helper recalibrate</span></div>
+  <div class="lab l3"><b data-i="l3">Headband</b><span data-i="l3p">Old headphones or a hair band; the sensor must sit firmly</span></div></div></section>
+</div>
+</div>
 
 <section class="band dark">
   <div class="half"><h2 data-i="sig">A shaky movement in, a steady cursor out</h2><p class="lead mut" data-i="sigP">The sensor measures how fast the head turns. The board on the headband removes the tremor and sends the phone only the movement.</p></div>
@@ -205,13 +236,7 @@ footer a{padding:12px 0}footer span{padding:12px 0;margin-right:auto}
   <p class="note mut" data-i="gN">Both lines are calculated with the formula and settings from the HeadWay firmware for a made-up movement. This is not a recording of a person.</p>
 </section>
 
-<section class="band paper" id="device">
-  <div class="half"><h2 data-i="dev">Built on headphones you already own</h2><p class="lead mut" data-i="devP">A sensor and a small board on a headband, joined by four wires. The first version is assembled without soldering, and the code and instructions are open.</p></div>
-  <div class="dev" id="dev"><img src="img/device.webp" width="1600" height="1000" alt="" loading="lazy">
-    <div class="lab l1"><b data-i="l1">Sensor, MPU6050</b><span data-i="l1p">Lies flat on top, the arrow facing forward</span></div>
-    <div class="lab l2"><b data-i="l2">ESP32 board</b><span data-i="l2p">Reads the sensor and talks to the phone. The BOOT button lets a helper recalibrate</span></div>
-    <div class="lab l3"><b data-i="l3">Headband</b><span data-i="l3p">Old headphones or a hair band; the sensor must sit firmly</span></div>
-  </div>
+<section class="band paper">
   <div class="price">
     <div><p class="big">10–15<span data-i="k"> k</span> ₸</p><p class="lead mut" style="margin-top:22px" data-i="cost">for all the parts, about 20–30 US dollars. Eye trackers and professional speech devices usually cost from hundreds to thousands of dollars.</p></div>
     <dl class="rows">
@@ -247,7 +272,7 @@ footer a{padding:12px 0}footer span{padding:12px 0;margin-right:auto}
     <ol><li><h3 data-i="e1">One large button</h3><p data-i="e1p">SOS takes up a third of the screen on a phone, so it is hard to miss with a head-moved cursor.</p></li>
     <li><h3 data-i="e2">A siren and a voice</h3><p data-i="e2p">The phone sounds a loud siren and keeps repeating “Help! I need help!” until someone presses Stop.</p></li>
     <li><h3 data-i="e3">The right numbers</h3><p data-i="e3p">On the screen: a close contact, 112 and 103. The person or a helper places the call. The app sends nothing on its own.</p></li></ol></div>
-  <img data-shot="sos" width="780" height="1760" alt="" loading="lazy">
+  <div class="rings"><img data-shot="sos" width="780" height="1760" alt="" loading="lazy"></div>
 </section>
 
 <section class="band" id="status">
@@ -258,7 +283,7 @@ footer a{padding:12px 0}footer span{padding:12px 0;margin-right:auto}
   </div>
 </section>
 
-<section class="band end"><h2 data-i="end">Technology should not define a person’s limitations. It should expand their possibilities.</h2>
+<section class="band end"><canvas id="dots" aria-hidden="true"></canvas><h2 data-i="end">Technology should not define a person’s limitations. It should expand their possibilities.</h2>
   <div class="btns"><a class="btn p" href="../" data-app data-i="open">Open the app</a><a class="btn" href="https://github.com/Ainarrka/headway" data-i="code">Code and instructions</a></div></section>
 </main>
 <footer><span>HeadWay, 2026</span><a href="https://github.com/Ainarrka/headway">GitHub</a><a href="https://github.com/Ainarrka/headway/blob/main/LICENSE" data-i="lic">MIT license</a></footer>
@@ -289,55 +314,108 @@ function setLang(l){L=D[l]?l:'en';document.documentElement.lang=L;
   $$('[data-i]').forEach(e=>e.textContent=D[L][e.dataset.i]??EN[e.dataset.i]);$('#bust').setAttribute('aria-label',D[L].bustA);
   $$('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
   $$('[data-shot]').forEach(i=>i.src=`img/${i.dataset.shot}-${L}.webp`);
-  $('#ctl').textContent=D[L][running?'pause':'play'];if(said)$('#said').textContent=D[L][said];}
+  $('#ctl').textContent=D[L][running?'pause':'play'];if(said)$('#said').textContent=D[L][said];words()}
 $('#lang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setLang(b.dataset.l);try{localStorage.setItem('hw.site',L)}catch(e){}};
 
-/* ---- opening: the head and the cursor are one movement ---- */
-let said='';const scr=$('#scr'),cur=$('#cur'),keyOf={yes:'yes',no:'no',water:'p1',window:'p2',love:'p3',rest:'p4'};
+/* ---- film: the head, the phone and the text are one story ---- */
+let said='';const film=$('#film'),scr=$('#scr'),cur=$('#cur'),over=$('#over'),ring=$('#ringp'),keyOf={yes:'yes',no:'no',water:'p1',window:'p2',love:'p3',rest:'p4'};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pos={x:.5,y:.62},aim={x:.5,y:.62},pose={roll:0};let bust=null,visible=true,voice=null,hold=0;
-const center=b=>{const s=scr.getBoundingClientRect(),r=b.getBoundingClientRect();return{x:(r.left+r.width*.62-s.left)/s.width,y:(r.top+r.height*.5-s.top)/s.height}};
-function over(){const s=scr.getBoundingClientRect(),X=s.left+pos.x*s.width+3,Y=s.top+pos.y*s.height+3;return $$('#scr button').find(b=>{const r=b.getBoundingClientRect();return X>r.left&&X<r.right&&Y>r.top&&Y<r.bottom})}
-function press(b,sound){said=keyOf[b.dataset.p];const el=$('#said');el.textContent=D[L][said];el.classList.add('on');b.classList.add('hit');
+const pos={x:.5,y:.62},aim={x:.5,y:.62},pose={yaw:0,pitch:0,roll:0},mouse={x:0,y:0,sx:0,sy:0};
+let bust=null,dots=null,visible=true,voice=null,hold=0,born=0,wave=-1,night=0,last=0,clock=0,sceneT=0,scene='hero',done=0,cam=null;
+const mix=(a,b,t)=>a+(b-a)*t,sat=t=>Math.max(0,Math.min(1,t)),ss=t=>{t=sat(t);return t*t*(3-2*t)},ease=t=>{t=sat(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},bump=t=>Math.sin(Math.PI*sat(t));
+const btn=p=>$(`#scr [data-p=${p}]`),narrow=()=>innerWidth<=1000;
+const center=b=>{let x=0,y=0,e=b;while(e&&e!==scr){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return{x:(x+b.offsetWidth*.62)/scr.clientWidth,y:(y+b.offsetHeight*.5)/scr.clientHeight}};
+const under=()=>{const X=pos.x*scr.clientWidth+3,Y=pos.y*scr.clientHeight+3;return $$('#scr button').find(b=>{let x=0,y=0,e=b;while(e&&e!==scr){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return X>x&&X<x+b.offsetWidth&&Y>y&&Y<y+b.offsetHeight})};
+function press(b,sound){said=keyOf[b.dataset.p];const el=$('#said');el.textContent=D[L][said];el.classList.remove('pop');void el.offsetWidth;el.classList.add('on','pop');b.classList.add('hit');wave=0;
   clearTimeout(press.t);press.t=setTimeout(()=>{el.classList.remove('on');b.classList.remove('hit')},1100);
   if(sound){try{voice&&voice.pause();voice=new Audio(`../a/${b.dataset.p}-${L}.mp3`);voice.play().catch(()=>{})}catch(e){}}}
-function paint(){const w=scr.clientWidth,h=scr.clientHeight;cur.style.transform=`translate(${pos.x*w}px,${pos.y*h}px)`;
-  const o=over();$$('#scr button').forEach(b=>b.classList.toggle('aim',b===o));
-  if(bust){const n=innerWidth<=1000;bust.draw({view:-152,tilt:9,yaw:-(pos.x-.5)*46+4,pitch:(pos.y-.55)*34,roll:pose.roll,zoom:n?.5:.49,y:n?-.3:-.08,x:n?.25:.2})}}
-/* script of the demo: aim, tilt, speak, rest */
-const plan=['water','love','window','yes'];let step=0,t0=0,phase='aim',from={...pos},last=0;
-const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-function tick(now){requestAnimationFrame(tick);if(!visible||document.hidden){t0+=now-last;last=now;return}
-  const dt=Math.min(50,now-last);last=now;
-  if(hold>now){const k=1-Math.exp(-dt/70);pos.x+=(aim.x-pos.x)*k;pos.y+=(aim.y-pos.y)*k;pose.roll*=Math.exp(-dt/110);phase='aim';from={...pos};t0=now;paint();return}
-  if(!running)return;
-  const b=$(`#scr [data-p=${plan[step]}]`),t=now-t0;
-  if(phase==='aim'){const c=center(b),k=ease(Math.min(1,t/1500));pos.x=from.x+(c.x-from.x)*k;pos.y=from.y+(c.y-from.y)*k;if(t>1750){phase='tilt';t0=now}}
-  else if(phase==='tilt'){const k=Math.min(1,t/760);pose.roll=-20*Math.sin(Math.PI*k);if(k===1){pose.roll=0;press(b);phase='rest';t0=now}}
-  else if(t>2100){phase='aim';from={...pos};t0=now;step=(step+1)%plan.length}
-  paint()}
-scr.addEventListener('pointermove',e=>{const s=scr.getBoundingClientRect();aim.x=(e.clientX-s.left)/s.width;aim.y=(e.clientY-s.top)/s.height;hold=performance.now()+3500;if(calm){Object.assign(pos,aim);paint()}});
-scr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail){hold=performance.now()+3500;pose.roll=calm?0:-18}press(b,true)});
-$('#ctl').onclick=()=>{running=!running;last=performance.now();t0=last;from={...pos};phase='aim';$('#ctl').textContent=D[L][running?'pause':'play']};
-new IntersectionObserver(e=>visible=e[0].isIntersecting).observe($('#stage'));
+function clearSaid(){said='';$('#said').textContent='';$('#said').classList.remove('on')}
+
+/* what the head, the cursor and the phone do in each scene. t is seconds since the scene began; once(n) is true one time per n */
+const once=n=>n>done&&(done=n,true),wide={x:.5,y:.6};
+function glide(a,b,t){const k=ease(t);pos.x=mix(a.x,b.x,k);pos.y=mix(a.y,b.y,k)}
+const plan=['water','love','window','yes'];
+const ACT={
+  hero(t){const P=4.4,n=Math.floor(t/P),u=t-n*P,to=center(btn(plan[n%4]));glide(n?center(btn(plan[(n+3)%4])):wide,to,u/1.5);pose.roll=-20*bump((u-1.7)/.75);if(u>2.45&&once(n+1))press(btn(plan[n%4]))},
+  turn(t){pos.x=.5+.4*Math.sin(t*1.15);pos.y=.62+.27*Math.sin(t*.73+.6)},
+  click(t){const P=3.4,n=Math.floor(t/P),u=t-n*P,k=['water','love'];glide(n?center(btn(k[(n+1)%2])):{...wide},center(btn(k[n%2])),u/1.1);pose.roll=-24*bump((u-1.2)/1);if(u>2.2&&once(n+1))press(btn(k[n%2]))},
+  back(t){const P=4,n=Math.floor(t/P),u=t-n*P,c=center(btn('water'));Object.assign(pos,c);pose.roll=-20*bump((u-.2)/.7)+24*bump((u-2)/1);if(u>.9&&once(n*2+1))press(btn('water'));if(u>3&&once(n*2+2)){clearSaid();wave=0}},
+  pause(t){const P=7.5,u=t%P,c={x:.46,y:.42},off=u>3;Object.assign(pos,c);const k=ss(u/.5)*(1-ss((u-3)/.5));pose.roll=-23*k;rest=off?1:0;ringK=u>.5&&u<3?sat((u-.5)/2.3):0;if(off){look=Math.sin((u-3.4)*1.7)*30*ss((u-3.4)/.6)*(1-ss((u-6.6)/.7))}if(once(Math.floor(t/P)*2+(off?2:1))&&off)wave=0},
+  dwell(t){const P=4.2,n=Math.floor(t/P),u=t-n*P,k=['window','rest'],b=btn(k[n%2]);glide(n?center(btn(k[(n+1)%2])):{...wide},center(b),u/1.1);if(u>1.2&&u<2.5){fill=b;fillK=(u-1.2)/1.3}if(u>2.5&&once(n+1))press(b)},
+  device(t){look=Math.sin(t*.5)*9}};
+ACT.how=ACT.hero;let rest=0,ringK=0,look=null,fill=null,fillK=0;
+
+/* camera for each scene: nx, ny place the head on the screen (-1 … 1), the rest are degrees */
+const CAM={hero:{view:-152,tilt:9,zoom:.5,nx:.64,ny:-.02,ex:0},how:{view:-338,tilt:8,zoom:.66,nx:.56,ny:-.04,ex:0},turn:{view:-180,tilt:30,zoom:.58,nx:.6,ny:.04,ex:0},click:{view:-178,tilt:5,zoom:.56,nx:.62,ny:-.05,ex:0},
+  back:{view:-184,tilt:5,zoom:.56,nx:.62,ny:-.05,ex:0},pause:{view:-205,tilt:12,zoom:.58,nx:.6,ny:-.06,ex:0},dwell:{view:-150,tilt:12,zoom:.54,nx:.62,ny:-.02,ex:0},device:{view:-388,tilt:14,zoom:.6,nx:.06,ny:-.6,ex:1}};
+const SC=$$('.sc');
+function camera(){const vh=innerHeight,list=[['hero',$('#scenes').getBoundingClientRect().top-vh],...SC.map(e=>{const r=e.getBoundingClientRect();return[e.dataset.s,narrow()?r.top-vh*.6:e.dataset.s==='device'?r.top-vh*.12:r.top+r.height/2-vh/2]})];
+  let i=0;while(i<list.length-1&&list[i+1][1]<=0)i++;const a=list[i],b=list[i+1];let f=0;if(b&&a[1]<0)f=sat(-a[1]/(b[1]-a[1]));
+  const k=ss((f-.18)/.64),A=CAM[a[0]],B=CAM[b?b[0]:a[0]],c={};for(const q in A)c[q]=mix(A[q],B[q],k);
+  const now=k>.5&&b?b[0]:a[0];if(now!==scene){if(scene==='back'||scene==='pause')clearSaid();scene=now;sceneT=clock;done=0;wide.x=pos.x;wide.y=pos.y}
+  const asp=innerWidth/vh;if(!narrow())c.zoom*=Math.min(1,asp/1.55);if(narrow()){const dev=c.ex;c.zoom*=mix(.58,.5,dev)*Math.min(1,asp*1.55+.12);c.nx=mix(.5,-.14,dev);c.ny=mix(.3,.17,dev)}
+  film.classList.toggle('night',scene==='device');return c}
+
+function draw(){if(!scr)return;
+  const w=scr.clientWidth,h=scr.clientHeight;cur.style.transform=`translate(${pos.x*w}px,${pos.y*h}px)`;cur.classList.toggle('off',!!rest);
+  const o=rest?null:under();$$('#scr button').forEach(b=>{b.classList.toggle('aim',b===o);b.classList.toggle('fill',b===fill);if(b===fill)b.style.setProperty('--f',fillK*100+'%')});
+  if(ring){ring.style.transform=cur.style.transform;ring.style.opacity=ringK?1:0;ring.firstElementChild.style.strokeDashoffset=170*(1-ringK)}
+  if(!bust||!cam)return;const age=(clock-born),asp=innerWidth/innerHeight,settle=sat(age/1.7),rev=calm?9:mix(-2.7,1.75,ease((age-1.05)/1.5)),fly=calm?0:1-ease((age-1.5)/1.2);
+  const ex=Math.max(cam.ex,fly*3);
+  bust.draw({view:cam.view+mouse.sx*7,tilt:cam.tilt-mouse.sy*4,zoom:cam.zoom,x:cam.nx*asp/cam.zoom,y:-cam.ny/cam.zoom,yaw:pose.yaw,pitch:pose.pitch,roll:pose.roll,ex,
+    rev:age>2.7?9:rev,dots:age>2.9?0:Math.min(sat(age*3),1-sat((age-2.1)/.7)),form:settle,wave:wave<0?0:wave*3.6,waveAmp:wave<0?0:1-ss((wave-.35)/.65),dark:night,pulse:clock%1000});
+  overlay()}
+/* the radio link from the board to the phone, or the lines to the labels */
+function overlay(){const W=innerWidth,H=over.clientHeight,p=(v,k)=>{const q=bust.at(v,k);return[q[0]*W,q[1]*H]};let s='';
+  const L1=sat(1-night*2)*sat((clock-born-2.6)/.6);
+  if(L1>0){const a=p([.72,.93,-.1],2),r=scr.parentElement.getBoundingClientRect(),c=[r.right-r.width*.28,r.top-over.getBoundingClientRect().top],m=[(a[0]+c[0])/2,Math.max((60-a[1]-c[1])/2,Math.min(a[1],c[1])-H*.13)];
+    s+=`<path class="arc2" stroke="#2447ff" stroke-width="2.5" opacity="${L1}" stroke-dasharray="2 11" stroke-dashoffset="${-(clock*46)%13}" d="M${a}Q${m} ${c}"/>`}
+  if(night>.02&&!narrow())[[[0,1.31,-.1],1],[[.74,.92,-.1],2],[[-.72,.72,-.1],3]].forEach(([v,k],i)=>{const a=p(v,k),l=$('.l'+(i+1)).getBoundingClientRect(),t=over.getBoundingClientRect().top,x=i<2?l.left-14:l.right+14,y=l.top-t+17,o=night*(running?ss((clock-sceneT-.4-i*.3)/.5):1);
+    if(o>0)s+=`<path fill="none" stroke="#f4f4f0" stroke-width="1.5" opacity="${o}" d="M${x},${y}L${i<2?Math.min(x-24,Math.max(a[0],x-90)):x+24},${y}L${a}"/><circle cx="${a[0]}" cy="${a[1]}" r="5.500" fill="#1b1c1e" stroke="#f4f4f0" stroke-width="2" opacity="${o}"/>`});
+  over.innerHTML=s}
+
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return;
+  mouse.sx+=(mouse.x-mouse.sx)*(1-Math.exp(-dt*4));mouse.sy+=(mouse.y-mouse.sy)*(1-Math.exp(-dt*4));
+  if(dots&&endSeen)dots.draw({view:-10+mouse.sx*34,tilt:4-mouse.sy*14,zoom:narrow()?.5:Math.min(.5,$('#dots').clientWidth/$('#dots').clientHeight*.62),y:-.45,x:0,dotsOnly:1,dots:1,form:endK=Math.min(1,endK+dt/2.6),roll:mouse.sx*-4});
+  if(!visible)return;if(running)clock+=dt;
+  cam=camera();rest=0;ringK=0;look=null;fill=null;
+  const user=hold>now;if(user){const k=1-Math.exp(-dt*14);pos.x+=(aim.x-pos.x)*k;pos.y+=(aim.y-pos.y)*k;pose.roll*=Math.exp(-dt*9);sceneT=clock;done=0;wide.x=pos.x;wide.y=pos.y}
+  else if(running&&clock-born>2.6)(ACT[scene]||ACT.hero)(Math.max(0,clock-Math.max(sceneT,born+2.6)));
+  const e=1-Math.exp(-dt*11);if(running||user){pose.yaw+=((look??(-(pos.x-.5)*58+3))-pose.yaw)*e;pose.pitch+=((look!=null?0:(pos.y-.55)*36)-pose.pitch)*e}
+  if(scene==='device')pose.roll*=Math.exp(-dt*6);
+  if(wave>=0){wave+=dt/1.15;if(wave>1)wave=-1}
+  night+=((scene==='device'?1:0)-night)*(1-Math.exp(-dt*6));if(night<.002)night=0;
+  draw()}
+scr.addEventListener('pointermove',e=>{const s=scr.getBoundingClientRect();aim.x=(e.clientX-s.left)/s.width;aim.y=(e.clientY-s.top)/s.height;if(e.pointerType==='mouse')hold=performance.now()+3000;if(calm){Object.assign(pos,aim);draw()}});
+scr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail){hold=performance.now()+2500;Object.assign(aim,center(b));pose.roll=calm?0:-18}press(b,true)});
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mouse.x=e.clientX/innerWidth*2-1;mouse.y=e.clientY/innerHeight*2-1},{passive:true});
+$('#ctl').onclick=()=>{running=!running;$('#ctl').textContent=D[L][running?'pause':'play'];};
+new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(film);
+
+/* big headings come up word by word, blocks rise once */
+let endSeen=false,endK=0;
+const heads=$$('h1,.cap h2,.band h2'),seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');seen.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+function words(){if(calm)return;heads.forEach(h=>{const t=h.textContent;h.innerHTML='';t.split(/\s+/).forEach((w,i)=>{const o=document.createElement('span'),n=document.createElement('i');o.className='w';n.textContent=w;n.style.setProperty('--n',i);o.append(n);if(i)h.append(' ');h.append(o)})})}
+function flat(){document.documentElement.classList.add('flat');bust=null;film.classList.remove('night');const i=new Image();i.className='still';i.src='img/still.webp';i.alt=D[L].bustA;const c=$('#bust');if(c)c.replaceWith(i);
+  Object.assign(pos,center(btn('water')));press(btn('water'));clearTimeout(press.t);running=false;draw()}
+async function start(){
+  if(!calm){$$('.path li,.plot,.price>*,.shot,.facts li,.red li,.rings,.stat li').forEach(e=>{e.classList.add('rise');e.style.setProperty('--n',[...e.parentElement.children].indexOf(e)%4)});$$('.rise').concat(heads).forEach(e=>seen.observe(e))}
+  if(calm){flat();return}
+  try{bust=await Bust($('#bust'),'bust.bin',{dpr:1.75,dot:2.2})}catch(e){flat();return}
+  requestAnimationFrame(t=>{last=t;born=clock=0;tick(t)});
+  new IntersectionObserver(async e=>{endSeen=e[0].isIntersecting;if(endSeen&&!dots){dots=0;try{dots=await Bust($('#dots'),'bust.bin',{dpr:1.5,dot:2.4,ink:'#ffffff',accent:'#ffffff'})}catch(x){}}},{rootMargin:'100px'}).observe($('.end'))}
 
 /* ---- signal: the same formula as shape() and moveCursor() in the firmware ---- */
 const DEAD=3,POW=1.4,SENS=.35,SM=.35,N=700,raw=[],out=[];
 for(let i=0,v=0;i<N;i++){const t=i/100,tr=1.5*Math.sin(t*31)+.8*Math.sin(t*47+1)+.45*Math.sin(t*19+2),turn=34*Math.exp(-(((t-3.4)/.62)**2)),r=tr+turn;raw.push(r);
   const a=Math.abs(r),s=a<DEAD?0:Math.sign(r)*Math.pow(a-DEAD,POW)*.1*SENS;v+=SM*(s-v);out.push(v)}
 function plot(id,d,color){const s=$(id),w=s.clientWidth,h=s.clientHeight,hi=Math.max(...d),lo=Math.min(0,...d),y=v=>h-2-(v-lo)/(hi-lo)*(h-6);
-  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="#74757a"/><polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${d.map((v,i)=>(i/(N-1)*w).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`}
-/* leader lines end exactly on the drawing */
-function lead(){const d=$('#dev'),im=d.querySelector('img').getBoundingClientRect(),o=d.getBoundingClientRect(),P=[[.489,.338],[.696,.655],[.297,.5]];
-  P.forEach(([x,y],i)=>{const l=d.querySelector('.l'+(i+1));if(innerWidth<=1100){l.style.top='';return}l.style.top=im.top-o.top+y*im.height+'px';const px=im.left+x*im.width,r=l.getBoundingClientRect();d.style.setProperty('--w'+(i+1),Math.max(0,i<2?r.left-px-6:px-r.right-6)+'px')})}
-const size=()=>{plot('#raw',raw,'#f4f4f0');plot('#out',out,'#7c92ff');lead();paint()};
-const ro=new ResizeObserver(size);ro.observe(document.body);$('#dev img').addEventListener('load',size);
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="#74757a"/><polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" pathLength="1" points="${d.map((v,i)=>(i/(N-1)*w).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`}
+const size=()=>{plot('#raw',raw,'#f4f4f0');plot('#out',out,'#7c92ff');draw()};
+new ResizeObserver(size).observe(document.body);
 
 setLang(D[q]?q:D[kept]?kept:guess||'en');
-if(calm){running=false;Object.assign(pos,center($('#scr [data-p=water]')));press($('#scr [data-p=water]'));clearTimeout(press.t);$('#ctl').hidden=true}
-paint();
-Bust($('#bust'),'bust.bin').then(b=>{bust=b;paint()}).catch(()=>{const i=new Image();i.className='still';i.src='img/still.webp';i.alt=D[L].bustA;$('#bust').replaceWith(i)});
-requestAnimationFrame(t=>{last=t0=t;tick(t)});
+start();
 }
 </script>
 </body>

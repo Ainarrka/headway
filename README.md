@@ -139,6 +139,7 @@ Results of our tests will be published here.
 - **One accent.** Blue means "HeadWay acts": the electronics on the head, the cursor, speech and the main button. Red is used only for asking for help. Everything else is stone, paper and ink.
 - **Targets.** Phrase buttons are at least 84 px high, the main controls 48 px or more, and text contrast is at least 4.5:1.
 - **Feedback.** A button fills with colour during a dwell click, and the phrase being spoken is shown large in blue.
+- **Motion.** Movement shows what the head, the cursor or the message does. In the app it lasts under half a second after a press. The site has a pause button, and with reduced motion or no WebGL both show still pictures.
 - **Type.** Onest in light and regular weights, with all Kazakh letters. Without internet the system font is used.
 - The tokens are at the top of the `<style>` block in `app-src/template.html` and `site/index.html`.
 
@@ -147,6 +148,7 @@ Results of our tests will be published here.
 ```
 app/                     the finished web app (also packed into the Android app)
   index.html             built from app-src/
+  bust.js, bust.bin      the 3D head, copied from site/ by the build
   a/                     voice recordings of the ready phrases (kk, ru, en)
 app-src/                 app source: template.html, phrases.json, cloud.js, build.py
 cloud/                   access rules for accounts and messages, setup guide

@@ -82,10 +82,23 @@ export const push = patch => setDoc(doc(db, 'users', uid()), { ...patch, updated
 export const watch = cb => onSnapshot(doc(db, 'users', uid()), { includeMetadataChanges: true },
   s => cb(s.data() || null, { saved: !s.metadata.hasPendingWrites, local: s.metadata.hasPendingWrites || s.metadata.fromCache }), () => {});
 
+/** Firestore ends a listener for good after an error, for example when it starts a moment before the server has the new room.
+ *  Messages and SOS depend on listeners, so an ended one starts again while the same person is signed in. */
+const keepListening = (what, onNext) => {
+  const me = uid();
+  let stop = () => {}, timer, tries = 0, closed = false;
+  const start = () => {
+    if (closed || !auth.currentUser || uid() !== me) return;
+    stop = onSnapshot(what(), s => { tries = 0; onNext(s); }, () => { if (!closed) timer = setTimeout(start, Math.min(30000, 500 * 2 ** tries++)); });
+  };
+  start();
+  return () => { closed = true; clearTimeout(timer); stop(); };
+};
+
 /* ---------- close people ---------- */
 const myRooms = () => query(collection(db, 'rooms'), where('members', 'array-contains', uid()));
 const shape = d => ({ id: d.id, members: d.data().members, names: d.data().names });
-export const onRooms = cb => onSnapshot(myRooms(), s => cb(s.docs.map(shape)), () => cb([]));
+export const onRooms = cb => keepListening(myRooms, s => cb(s.docs.map(shape)));
 
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 /** Makes a one-time code, valid for a day, that lets one more person into my room. */
@@ -117,5 +130,5 @@ export function send(room, text, kind = 'msg') {
   const ref = doc(msgs(room));
   return { id: ref.id, done: setDoc(ref, { from: uid(), text: text.slice(0, 1000), kind, at: serverTimestamp() }) };
 }
-export const onMessages = (room, cb) => onSnapshot(query(msgs(room), orderBy('at', 'desc'), limit(60)), s =>
-  cb(s.docs.filter(d => !d.metadata.hasPendingWrites).map(d => ({ id: d.id, ...d.data(), at: d.data().at.toMillis() })).reverse()), () => {});
+export const onMessages = (room, cb) => keepListening(() => query(msgs(room), orderBy('at', 'desc'), limit(60)), s =>
+  cb(s.docs.filter(d => !d.metadata.hasPendingWrites).map(d => ({ id: d.id, ...d.data(), at: d.data().at.toMillis() })).reverse()));

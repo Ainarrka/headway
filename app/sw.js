@@ -1,7 +1,7 @@
 // HeadWay service worker: works offline, but always tries the network first for the page itself,
 // so a new version of the app reaches people as soon as they are online.
-const CACHE = 'headway-v4';
-const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg', 'img/bust.webp', 'cloud.js'];
+const CACHE = 'headway-v5';
+const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg', 'img/bust.webp', 'cloud.js', 'bust.js', 'bust.bin'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Icons, voice recordings and other files: cache first, then remember what was downloaded.
-  // cloud.js changes with the app: raise CACHE above whenever it is rebuilt.
+  // cloud.js, bust.js and bust.bin change with the app: raise CACHE above whenever it is rebuilt.
   event.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

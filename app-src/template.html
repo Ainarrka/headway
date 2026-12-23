@@ -54,7 +54,7 @@ button:disabled{opacity:.45;cursor:default}
 .gate{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);padding:calc(var(--st) + 14px) var(--pad) calc(var(--sb) + 16px);overflow:auto}
 .gate .top,.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;letter-spacing:-.02em}
 .m svg{width:38px;height:38px;display:block}
-.gate .art{width:100%;height:100%;min-height:150px;object-fit:contain;object-position:50% 100%}
+.gate .art{position:relative;width:100%;height:100%;min-height:150px}.gate .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.gate .art canvas{position:absolute;inset:0;width:100%;height:100%}
 .gate .mid{border-top:1px solid var(--ink);padding:18px 0 20px}
 .gate h2{font-size:clamp(32px,9vw,40px)}
 .gsub{color:var(--mut);margin-top:10px;font-size:18px;max-width:30em}
@@ -116,6 +116,11 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
 .b.me{align-self:flex-end;border-radius:var(--r) var(--r) 0 var(--r);background:var(--line)}
 .b.me.last{background-color:var(--ink);color:#fff;--fill:#4b4d52;font-size:calc(27px*var(--k));font-weight:300;letter-spacing:-.015em;line-height:1.15;padding:15px 20px 17px}
 .spk .b.me.last{background-color:var(--acc);--fill:#0d26b3}
+/* sound bars beside the phrase while it is being spoken */
+.b.me.last{position:relative}
+.spk .b.me.last::before{content:"";position:absolute;right:calc(100% + 10px);bottom:12px;width:27px;height:26px;--l:linear-gradient(var(--acc),var(--acc)) no-repeat;background:var(--l) 0 50%/3px 30%,var(--l) 8px 50%/3px 80%,var(--l) 16px 50%/3px 50%,var(--l) 24px 50%/3px 70%;animation:bars .9s ease-in-out infinite alternate}
+@keyframes bars{0%{background-size:3px 30%,3px 90%,3px 40%,3px 70%}35%{background-size:3px 80%,3px 35%,3px 100%,3px 30%}70%{background-size:3px 45%,3px 70%,3px 30%,3px 90%}100%{background-size:3px 95%,3px 40%,3px 75%,3px 35%}}
+.ghost{position:fixed;z-index:30;pointer-events:none;overflow:hidden;background:var(--ink);color:#fff;border-radius:var(--r) var(--r) 0 var(--r);transform-origin:0 0}
 .hint{font-size:calc(22px*var(--k));font-weight:300;line-height:1.3;color:var(--mut);letter-spacing:-.01em;max-width:20em;margin-block:auto}
 .fwl{align-self:flex-end;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:6px 16px;border:1px solid var(--acc);border-radius:var(--r);background:var(--paper);color:var(--acc);text-decoration:none;flex:none}
 .their{display:flex;gap:8px;padding:0 8px 8px}
@@ -299,7 +304,7 @@ button.b{color:inherit}
  .set{max-width:1180px;column-gap:64px}
  .updn{bottom:20px;right:20px}
  .gate{grid-template:auto 1fr auto auto/minmax(0,1fr) minmax(0,1.1fr);column-gap:5vw;padding:32px 0 40px 5vw}
- .gate .art{grid-area:1/2/5/3;object-position:50% 100%;background:var(--paper);margin:-32px 0 -40px;height:calc(100% + 72px);padding:40px 40px 0}
+ .gate .art{grid-area:1/2/5/3;background:var(--paper);margin:-32px 0 -40px;height:calc(100% + 72px)}
  .gate .mid{grid-row:3;border:0;padding:0 0 36px}.gate h2{font-size:clamp(46px,5vw,76px)}.gsub{font-size:21px;margin-top:18px}
  .gate .bot{grid-row:4;max-width:620px}
 }
@@ -311,9 +316,9 @@ button.b{color:inherit}
  .tiles{--row:76px;grid-template-columns:repeat(3,1fr)}.pc{justify-content:center;font-size:17px;padding:8px 12px}.pc svg.i{display:none}.b.me.last{font-size:26px}
  #txt{font-size:28px;padding:12px 18px}.tools .tb{min-height:54px;font-size:13px}.sug button,.sug{min-height:48px}.key{height:44px}
  .sos{font-size:150px;padding:20px}.sos small{font-size:22px;margin-top:20px}#v-help.on{grid-template-rows:auto minmax(0,1fr)}.li{min-height:54px;padding:4px 18px}.li b{font-size:19px}.list{align-self:start}#v-help .info{font-size:15px;padding:12px 18px}
- .gate{padding:14px 0 16px 5vw}.gate .art{margin:-14px 0 -16px;height:calc(100% + 30px);padding:14px 20px 0}.gate h2{font-size:34px}.gate .mid{padding-bottom:14px}.gsub{font-size:17px;margin-top:8px}.start,.alt{min-height:54px;font-size:16px;padding:6px 10px}
+ .gate{padding:14px 0 16px 5vw}.gate .art{margin:-14px 0 -16px;height:calc(100% + 30px)}.gate h2{font-size:34px}.gate .mid{padding-bottom:14px}.gsub{font-size:17px;margin-top:8px}.start,.alt{min-height:54px;font-size:16px;padding:6px 10px}
 }
-@media (prefers-reduced-motion:reduce){.prog i{transition:none}.spk #speak .i{animation:none}}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}.spk #speak .i,.spk .b.me.last::before{animation:none}}
 @media (max-width:899px){.updn-on #v-settings.on,.updn-on .onb .body,.updn-on #v-help .info{padding-right:92px}}
 @media (max-width:480px){[data-big] .pc svg.i{display:none}}
 .onb .seg{flex:none}.pc[data-d]:hover{box-shadow:inset 0 0 0 2px var(--ink)}
@@ -326,7 +331,7 @@ button.b{color:inherit}
 <body>
 <div class="gate" id="gate">
   <div class="top"><span class="m" id="gm"></span>HeadWay</div>
-  <img class="art" src="img/bust.webp" width="1000" height="1000" alt="">
+  <div class="art"><img src="img/bust.webp" width="1000" height="1000" alt=""><canvas id="head" aria-hidden="true"></canvas></div>
   <div class="mid">
     <h2 id="gtitle"></h2><p id="gsub" class="gsub"></p>
   </div>
@@ -669,7 +674,7 @@ function renderChat(){
   el.innerHTML=chat.length?chat.map((m,i)=>m.me?`<button class="b me${i===lastMe&&!h?' last':''}" data-rp="${i}" data-d>${esc(m.text)}</button>`+under(m,i):m.mid?`<button class="b${m.kind==='sos'?' sos':''}" data-rp="${i}" data-d><small>${esc(m.who||t('contact'))}</small>${esc(m.text)}</button>`:`<div class="b">${esc(m.text)}</div>`).join(''):`<div class="hint">${esc(t(h?'hEmpty':'chatHint'))}</div>`;
   el.scrollTop=el.scrollHeight;
 }
-function addMsg(me,text){const m={me,text};chat.push(m);if(chat.length>80)chat.shift();store.set('chat',chat);renderChat();return m}
+function addMsg(me,text){const m={me,text};chat.push(m);if(chat.length>80)chat.shift();store.set('chat',chat);renderChat();me?fly():arrive();return m}
 /* Page buttons: a head mouse has no wheel and cannot swipe, so everything that scrolls also has big up / down buttons. */
 $('#pgu').innerHTML=$('#scu').innerHTML=ic('up');$('#pgd').innerHTML=$('#scd').innerHTML=ic('down');
 function pageInfo(){const el=$('#tiles'),h=el.clientHeight,more=el.scrollHeight>h+4,n=Math.ceil((el.scrollHeight-4)/h)||1;$('#pager').hidden=!more;if(!more)return;
@@ -1119,7 +1124,54 @@ $('#tbody').addEventListener('click',e=>{const tt=e.target.closest('[data-tt]');
   if(b.dataset.tid===TS.tg){TS.rows.push((performance.now()-TS.t0)/1000);TS.lock=1;b.classList.add('ok');setTimeout(()=>{TS.i++;tstTrial()},350)}
   else{TS.e++;TS.err++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')}});
 
-apply();all();
+/* ---------- motion ----------
+   Every movement answers something the person did, lasts under half a second and never moves a button that is being aimed at.
+   Nothing here runs when the device asks for reduced motion, and the measurement mode is left alone. */
+const still=matchMedia('(prefers-reduced-motion: reduce)'),OUT='cubic-bezier(.2,.8,.2,1)';
+const mo=(el,kf,o)=>el&&el.animate&&!still.matches?el.animate(kf,{easing:OUT,fill:'backwards',...(typeof o==='number'?{duration:o}:o)}):null;
+const rise=(list,y=14,gap=24)=>[...list].slice(0,14).forEach((el,i)=>mo(el,[{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}],{duration:260,delay:i*gap}));
+/* the chosen phrase leaves its button and becomes the message */
+let from=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button,a.li');if(!b||b.closest('#tst'))return;
+  from=b.matches('[data-p],[data-m],[data-bp],[data-pn],[data-ai],#speak')?{r:b.getBoundingClientRect(),t:performance.now()}:null;
+  if(!b.matches('.sos'))mo(b,[{transform:'scale(.96)'},{transform:'none'}],180)},true);
+function fly(){const el=$$('#msgs .b.me').pop();if(!el||!from||performance.now()-from.t>300||still.matches)return;
+  const r=el.getBoundingClientRect(),f=from.r;from=null;if(!r.width)return;
+  const c=getComputedStyle(el),g=document.createElement('div');g.className='ghost';g.setAttribute('aria-hidden','true');g.textContent=el.textContent;
+  g.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;padding:${c.padding};font:${c.font};letter-spacing:${c.letterSpacing}`;document.body.append(g);
+  mo(el,[{opacity:0},{opacity:0,offset:.98},{opacity:1}],{duration:340,easing:'linear'});
+  mo(g,[{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(${Math.min(1,f.width/r.width)},${f.height/r.height})`,opacity:.7},{transform:'none',opacity:1}],340).onfinish=()=>g.remove()}
+const arrive=()=>mo($('#msgs').querySelector('.b:not(.me):last-of-type'),[{opacity:0,transform:'translateX(-28px)'},{opacity:1,transform:'none'}],280);
+/* screens, categories and pages */
+let shown='';
+function enter(v){if(v===shown)return;const first=!shown;shown=v;if(first)return;
+  rise(v==='phrases'?$$('#v-phrases .panel,#v-phrases .their'):$('#v-'+v).children,18,30);
+  $$('.nav[aria-current=page]').forEach(b=>mo(b,[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0)'}],220))}
+addEventListener('hashchange',()=>enter(($('.view.on')||{id:'v-'}).id.slice(2)));
+$('#cats').addEventListener('click',e=>{if(e.target.closest('[data-c]'))rise($('#tiles').children)});
+[['#pgu',-1],['#pgd',1]].forEach(([q,d])=>$(q).addEventListener('click',()=>mo($('#tiles'),[{opacity:.2,transform:`translateY(${d*26}px)`},{opacity:1,transform:'none'}],240)));
+/* help opens out of the button that was pressed */
+$('#sos').addEventListener('click',()=>{const r=$('#sos').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;mo($('#alarm'),[{clipPath:`circle(0 at ${x}px ${y}px)`},{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`}],420)});
+/* start, sign-in and set-up screens */
+['#gate','#onb','#auth'].forEach(q=>new MutationObserver(()=>{if(!$(q).hidden)q==='#gate'?gateIn():rise($(q+' .body').children);
+  else if(['#gate','#onb','#auth'].every(x=>$(x).hidden))mo($('.app'),[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],320)}).observe($(q),{attributes:true,attributeFilter:['hidden']}));
+['#onext','#oskip','#obk'].forEach(q=>$(q).addEventListener('click',()=>{if(!$('#onb').hidden)rise($('#obody').children)}));
+/* The head on the start screen: gathers out of points, shows one turn and one tilt, then follows the cursor. The picture stays if there is no WebGL. */
+let head=null,headRun=0;
+function gateIn(){rise($$('.gate .mid>*,.gate .bot>*'),22,45);gateHead()}
+async function gateHead(){if(still.matches||$('#gate').hidden)return;const c=$('#head'),my=++headRun;
+  try{if(!head){if(!window.Bust)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='bust.js';s.onload=ok;s.onerror=no;document.head.append(s)});head=await Bust(c,'bust.bin',{dpr:2,dot:2})}}catch(e){head=null;return}
+  $('.gate .art img').style.visibility='hidden';let t=0,last=performance.now(),yaw=0,pitch=0;const s=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},hump=(a,b)=>t>a&&t<b?Math.sin(Math.PI*(t-a)/(b-a)):0;
+  const step=now=>{if(my!==headRun||$('#gate').hidden)return;requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    const r=c.getBoundingClientRect(),z=.57*Math.min(1,r.width/r.height),k=1-Math.exp(-dt*7);let y=0,p=0;
+    if(aimAt&&t>2){y=Math.max(-38,Math.min(38,(aimAt.x-r.left-r.width/2)/innerWidth*70));p=Math.max(-16,Math.min(20,(aimAt.y-r.top-r.height*.4)/innerHeight*36))}else y=26*Math.sin(Math.PI*2*Math.max(0,Math.min(1,(t-2.4)/1.8)));
+    yaw+=(y-yaw)*k;pitch+=(p-pitch)*k;
+    if(t>5.2&&Math.abs(y-yaw)<.05&&Math.abs(p-pitch)<.05&&r.width===step.w&&r.height===step.h)return;step.w=r.width;step.h=r.height;
+    head.draw({view:-32,tilt:7,zoom:z,x:.04,y:-2.02+1/z,yaw,pitch,roll:aimAt?0:-16*hump(4.2,5.1),ex:2.6*(1-s((t-1.2)/.9)),rev:t>2.4?9:-2.7+4.4*s((t-.8)/1.2),form:Math.min(1,t/1.4),dots:Math.max(0,Math.min(1,t*4,1-(t-1.7)/.6)),dens:21})};
+  requestAnimationFrame(step)}
+let aimAt=null;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!$('#gate').hidden)aimAt={x:e.clientX,y:e.clientY}},{passive:true});
+
+apply();all();shown=($('.view.on')||{id:'v-'}).id.slice(2);if(!$('#gate').hidden)gateIn();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!CAP){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>

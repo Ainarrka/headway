@@ -7,6 +7,7 @@ Usage:  python3 app-src/build.py
 """
 import json
 import pathlib
+import shutil
 
 SRC = pathlib.Path(__file__).resolve().parent
 OUT = SRC.parent / "app" / "index.html"
@@ -23,3 +24,7 @@ cloud = json.dumps(json.loads(cloud_file.read_text(encoding="utf-8"))) if cloud_
 
 OUT.write_text(template.replace("/*PHRASES*/null", data).replace("/*CLOUD*/null", cloud), encoding="utf-8")
 print(f"Built {OUT.relative_to(SRC.parent)} ({OUT.stat().st_size // 1024} KB)")
+
+# The start screen shows the same 3D head as the product site.
+for name in ("bust.js", "bust.bin"):
+    shutil.copyfile(SRC.parent / "site" / name, OUT.parent / name)
