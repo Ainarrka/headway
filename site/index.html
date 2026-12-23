@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeadWay head mouse</title>
+<meta name="description" content="HeadWay: a low-cost head mouse and a speech app in Kazakh, Russian and English for people who cannot use their hands.">
+<meta name="claude:search" content="Product site for HeadWay, a head mouse built on an ESP32 and a speech app. Explains the device, the head movements, how messages and SOS work, the parts and the project status. Kazakh, Russian and English; pale grey pages with a line-drawn head and blue electronics.">
+<meta name="theme-color" content="#edede8">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--stone:#edede8;--paper:#fbfbf9;--ink:#1b1c1e;--mut:#55575b;--line:#cfcfc7;--edge:#85867f;--acc:#2447ff;--sos:#cc2418;--x:max(5vw,20px);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--stone);color:var(--ink);font:400 18px/1.5 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0;font-weight:400}ul,ol{list-style:none}
+h1,h2{font-weight:300;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(46px,6.3vw,104px)}
+h2{font-size:clamp(38px,5vw,76px)}
+h3{font-size:clamp(23px,1.9vw,30px);letter-spacing:-.015em;line-height:1.2}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.lead{font-size:clamp(19px,1.5vw,23px);line-height:1.45;max-width:34em;text-wrap:pretty}
+.mut{color:var(--mut)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.band{padding:clamp(72px,9vw,150px) var(--x)}
+.paper{background:var(--paper)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:12px 28px;border-radius:6px;border:1px solid var(--ink);background:none;color:var(--ink);font:inherit;font-size:19px;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{background:#0d26b3}
+
+/* top */
+.top{position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(16px,2.4vw,40px);padding:18px var(--x)}
+.top .logo{min-height:48px;display:flex;align-items:center;gap:10px;font-size:21px;font-weight:500;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.logo svg{width:44px;height:38px}
+.top nav{display:flex;gap:clamp(14px,2vw,32px)}.top nav a{text-decoration:none;padding:14px 6px;margin:0 -6px;min-width:44px;font-size:17px}.top nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.lang{display:flex}.lang button{min-width:50px;min-height:48px;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer;border-bottom:2px solid transparent}
+.lang [aria-pressed=true]{border-color:var(--ink);font-weight:500}
+
+/* opening */
+.hero{position:relative;min-height:min(100svh,1000px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);overflow:hidden}
+.hero .txt{align-self:end;padding:130px 0 clamp(40px,6vw,84px) var(--x);position:relative;z-index:2}
+.hero .lead{margin:26px 0 34px;max-width:27em}
+.stage{position:relative;min-height:640px}
+.stage canvas,.stage .still{position:absolute;inset:0 -4% 0 18%;width:86%;height:100%}
+.stage .still{object-fit:contain;object-position:50% 100%}
+.phone{position:absolute;left:6%;bottom:clamp(40px,6vw,84px);width:clamp(236px,20vw,300px);aspect-ratio:300/600;border-radius:34px;background:var(--ink);padding:9px;z-index:2;user-select:none;-webkit-user-select:none}
+.scr{position:relative;height:100%;border-radius:26px;overflow:hidden;background:var(--stone);display:grid;grid-template-rows:minmax(0,1fr) auto auto;font-size:15px;line-height:1.15}
+.say{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:16px 12px}
+.say span{align-self:flex-start;background:var(--paper);padding:9px 12px;border-radius:5px 5px 5px 0}
+.say b{align-self:flex-end;font-weight:300;font-size:24px;letter-spacing:-.015em;background:var(--ink);color:#fff;padding:11px 14px 13px;border-radius:5px 5px 0 5px;max-width:92%;transition:background-color .2s}
+.say b.on{background:var(--acc)}.say b:empty{visibility:hidden}
+.yn2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:var(--paper);border-top:1px solid var(--ink)}
+.scr button{font:inherit;color:var(--ink);border:0;text-align:left;padding:8px 11px;background:var(--paper);cursor:pointer;min-height:62px}
+.yn2 button{color:#fff;background:var(--ink);text-align:center;border-radius:5px;min-height:50px;font-size:19px}.yn2 button:first-child{background:var(--acc)}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.scr button.aim{box-shadow:inset 0 0 0 2px var(--ink)}.scr .t2 button.hit{background:var(--acc);color:#fff}.scr .yn2 button.hit{outline:3px solid #9fb0ff;outline-offset:-3px}
+.cur{position:absolute;left:0;top:0;width:34px;height:40px;pointer-events:none;z-index:3;will-change:transform}
+.ctl{position:absolute;right:var(--x);bottom:clamp(40px,6vw,84px);z-index:3;background:var(--stone)}
+
+/* movements */
+.moves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,5vw,80px);border-top:1px solid var(--ink)}
+.moves li{border-left:1px solid var(--line);padding:0 clamp(14px,1.6vw,28px) 6px;display:flex;flex-direction:column}
+.moves li:first-child{border-left:0}
+.moves figure{position:relative;margin-bottom:22px}
+.moves svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.moves p{margin-top:8px;color:var(--mut)}
+.arc{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,110px);align-items:end}
+.also{align-items:start;margin-top:clamp(36px,4vw,64px);border-top:1px solid var(--ink);padding-top:22px}
+
+/* signal */
+.dark{background:var(--ink);color:#f4f4f0}.dark .mut{color:#b9bab5}.dark :focus-visible{outline-color:#9fb0ff}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(40px,5vw,76px) 0 clamp(48px,6vw,90px)}
+.path li{border-top:2px solid #74757a;padding:24px 24px 0 0;position:relative}
+.path li::before{content:"";position:absolute;left:0;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #b9bab5}
+.path li:last-child::before{background:#7c92ff;border-color:#7c92ff}
+.path p{color:#b9bab5;margin-top:8px}
+.plot h3{margin-bottom:4px}.plot+.plot{margin-top:34px}
+.plot svg{display:block;width:100%;height:clamp(110px,12vw,170px);margin-top:10px;overflow:visible}
+.note{font-size:16px;margin-top:26px;max-width:52em}
+
+/* device */
+.dev{border-bottom:1px solid var(--ink);position:relative;margin:min(-5vw,-20px) calc(-1*var(--x)) 0}
+.dev img{width:100%;max-width:1500px;margin-inline:auto}
+.lab{position:absolute;padding-top:10px;border-top:1px solid var(--ink);width:clamp(180px,20vw,290px);line-height:1.35}
+.lab b{display:block;font-weight:400;font-size:clamp(20px,1.7vw,26px);letter-spacing:-.015em}
+.lab span{color:var(--mut);font-size:17px}
+.lab::before{content:"";position:absolute;top:-1px;height:1px;background:var(--ink)}
+.lab::after{content:"";position:absolute;top:-6px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.l1{right:5vw;top:27%}.l1::before{right:100%;width:var(--w1)}.l1::after{right:calc(100% + var(--w1))}
+.l2{right:5vw;top:62%}.l2::before{right:100%;width:var(--w2)}.l2::after{right:calc(100% + var(--w2))}
+.l3{left:5vw;top:44%}.l3::before{left:100%;width:var(--w3)}.l3::after{left:calc(100% + var(--w3))}
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,6vw,110px);padding-top:clamp(56px,7vw,110px)}
+.big{font-size:clamp(60px,6.7vw,118px);font-weight:300;letter-spacing:-.06em;line-height:.9;white-space:nowrap}
+.rows div{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:16px 0}.rows div:first-child{border-color:var(--ink)}
+.rows a{display:inline-block;padding:12px 0;margin:-12px 0}.rows dd{color:var(--mut);white-space:nowrap}
+
+/* app */
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,72px);margin-top:clamp(40px,5vw,80px)}
+.shot img{width:100%;border-radius:clamp(20px,2.4vw,38px);border:clamp(6px,.7vw,11px) solid var(--ink);background:var(--ink)}
+.shot h3{margin:26px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,4vw,72px);margin-top:clamp(44px,5vw,84px)}
+.facts li{border-top:1px solid var(--ink);padding:18px 0 34px}.facts p{color:var(--mut);margin-top:6px}
+
+/* help */
+.red{background:var(--sos);color:#fff;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,6vw,110px);padding-bottom:0;overflow:hidden}
+.red :focus-visible{outline-color:#fff}
+.red ol{margin:clamp(34px,4vw,60px) 0 clamp(56px,7vw,110px)}.red li{border-top:1px solid #ffffff80;padding:20px 0 24px}
+.red li p{margin-top:6px;max-width:34em}
+.red img{align-self:end;justify-self:center;width:min(100%,400px);border-radius:38px 38px 0 0;border:11px solid var(--ink);border-bottom:0}
+
+/* status */
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,110px);margin-top:clamp(36px,4vw,64px)}
+.stat li{border-top:1px solid var(--line);padding:16px 0 16px 38px;position:relative}
+.stat li::before{content:"";position:absolute;left:3px;top:23px;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.stat .ok li::before{background:var(--ink)}
+.stat h3{margin-bottom:16px}
+.end{background:var(--acc);color:#fff}.end :focus-visible{outline-color:#fff}
+.end h2{max-width:14em;margin-bottom:clamp(36px,5vw,72px)}
+.end .btn{border-color:#fff;color:#fff}.end .btn:hover{background:#fff;color:var(--ink)}.end .btn.p{background:#fff;color:var(--ink)}.end .btn.p:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+footer{background:var(--acc);color:#fff;padding:26px var(--x) 34px;display:flex;flex-wrap:wrap;gap:8px 32px;font-size:16px;border-top:1px solid #ffffff66}
+footer a{padding:12px 0}footer span{padding:12px 0;margin-right:auto}
+
+@media(max-width:1100px){
+ .lab{position:static;width:auto;margin:0 var(--x);padding:16px 0;border-color:var(--line)}.lab::before,.lab::after{display:none}
+}
+@media(max-width:1000px){
+ .hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero .txt{padding:112px var(--x) 0}
+ .stage{min-height:0;height:clamp(500px,92vw,760px)}
+ .phone{bottom:0;left:var(--x);border-radius:30px 30px 0 0;border-bottom:0;padding-bottom:0;aspect-ratio:300/560}.scr{border-radius:22px 22px 0 0}
+ .stage canvas,.stage .still{inset:0 0 0 auto;width:80%}
+ .ctl{bottom:20px}
+ .moves{grid-template-columns:1fr 1fr}.moves li{padding:0 20px 34px;border-bottom:1px solid var(--line)}.moves li:nth-child(odd){border-left:0;padding-left:0}
+ .half,.price,.stat{grid-template-columns:minmax(0,1fr)}
+ .path{grid-template-columns:1fr;border-left:2px solid #74757a;margin-left:7px}.path li{border:0;padding:0 0 32px 28px}.path li:last-child{padding-bottom:0}.path li::before{left:-8px;top:7px}
+ .facts{grid-template-columns:1fr 1fr}
+ .l1{border-color:var(--ink)}
+}
+@media(max-width:700px){
+ .top nav{display:none}.lang button{min-width:46px}
+ .hero .btn{flex:1 1 100%}
+ .phone{width:212px}.stage canvas,.stage .still{width:96%;right:-30%}
+ .scr{font-size:14px}.say b{font-size:21px}.scr button{min-height:54px;padding:6px 9px}
+ .ctl{min-height:52px;padding:8px 16px;font-size:16px}
+ .dev{overflow:clip}.hero{overflow:clip}.dev img{width:150%;max-width:none;margin-left:-22%}
+ .shots{grid-template-columns:1fr;gap:56px}.shot img{width:min(100%,320px);border-radius:32px;border-width:9px}
+ .facts{grid-template-columns:1fr}
+ .red{grid-template-columns:1fr}.red ol{margin-bottom:20px}.red img{width:290px}
+ .rows a{display:inline-block;padding:12px 0;margin:-12px 0}.rows dd{white-space:normal;text-align:right}
+}
+@media(max-width:430px){.moves{grid-template-columns:1fr}.moves li{border-left:0;padding:0 0 28px}.moves li+li{padding-top:20px}.moves figure{width:min(100%,300px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.say b{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#top" aria-label="HeadWay"><svg viewBox="60 84 400 340" aria-hidden="true"><path d="M112 136V372M112 300C112 236 212 236 212 300V326C212 384 302 384 302 326V296M302 326C302 384 392 384 392 326V262" fill="none" stroke="#1b1c1e" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/><circle cx="396" cy="172" r="36" fill="#2447ff"/></svg>HeadWay</a>
+  <nav><a href="#how" data-i="n1">How it works</a><a href="#device" data-i="n2">Device</a><a href="#app" data-i="n3">App</a><a href="#status" data-i="n4">Status</a></nav>
+  <div class="lang" id="lang"><button data-l="kk" lang="kk" aria-label="Қазақша">ҚАЗ</button><button data-l="ru" lang="ru" aria-label="Русский">РУС</button><button data-l="en" lang="en" aria-label="English">ENG</button></div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="txt">
+    <h1 data-i="h1">Turn your head. Say what you need.</h1>
+    <p class="lead" data-i="lead">HeadWay is a small head mouse and a speech app for people who cannot use their hands, and sometimes cannot speak: after a stroke or a spinal cord injury, with cerebral palsy or ALS.</p>
+    <div class="btns"><a class="btn p" href="../" data-app data-i="open">Open the app</a><a class="btn" href="https://github.com/Ainarrka/headway/releases/latest/download/HeadWay.apk" data-i="apk">Download for Android</a></div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="bust" role="img" aria-label="A head wearing headphones with a small sensor on top. As it turns, the cursor on the phone moves." data-a="bustA"></canvas>
+    <div class="phone"><div class="scr" id="scr">
+      <div class="say"><span data-i="d0">Do you need anything?</span><b id="said"></b></div>
+      <div class="yn2"><button data-p="yes" data-i="yes">Yes</button><button data-p="no" data-i="no">No</button></div>
+      <div class="t2" id="t2"><button data-p="water" data-i="p1">Some water, please</button><button data-p="window" data-i="p2">Please open the window</button><button data-p="love" data-i="p3">I love you</button><button data-p="rest" data-i="p4">I want to rest</button></div>
+      <svg class="cur" id="cur" viewBox="0 0 44 52" aria-hidden="true"><path d="M3 3v38l10-9 7 16 8-3.5-7-15.5h14z" fill="#2447ff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+    </div></div>
+    <button class="btn ctl" id="ctl" data-i="pause">Pause</button>
+  </div>
+</section>
+
+<section class="band paper" id="how">
+  <div class="half"><h2 data-i="how">Four movements are the whole controller</h2><p class="lead mut" data-i="howP">There is nothing to hold and nothing to learn by heart. The phone sees HeadWay as an ordinary Bluetooth mouse, so it also works in other apps, not only in ours.</p></div>
+  <ul class="moves">
+    <li><figure><img src="img/turn.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M108 330c58 34 148 34 206-4M314 326l-27 1M314 326l-12 24"/></svg></figure><h3 data-i="m1">Turn or nod</h3><p data-i="m1p">The cursor moves. Slow turns are precise, fast turns carry it further.</p></li>
+    <li><figure><img src="img/click.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M323 9A148 148 0 0 1 393 125M393 125l-19-18M393 125l15-21"/></svg></figure><h3 data-i="m2">Tilt right and back</h3><p data-i="m2p">A press. The cursor freezes while the head is tilted, so the press lands where the person aimed.</p></li>
+    <li><figure><img src="img/back.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="arc" d="M77 9A148 148 0 0 0 7 125M7 125l19-18M7 125l-15-21"/></svg></figure><h3 data-i="m3">Tilt left and back</h3><p data-i="m3p">The right mouse button. On Android it means “Back”.</p></li>
+    <li><figure><img src="img/click.webp" width="800" height="800" alt="" loading="lazy"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="352" cy="318" r="30" fill="none" stroke="#cfcfc7" stroke-width="4"/><path class="arc" d="M352 288a30 30 0 1 1-30 30"/><text x="352" y="327" text-anchor="middle" font-size="24" fill="#1b1c1e">2</text></svg></figure><h3 data-i="m4">Hold right for 2 seconds</h3><p data-i="m4p">Pause. The person can rest, eat or look around. The same movement turns the cursor on again.</p></li>
+  </ul>
+  <div class="half also"><h3 data-i="alt">If tilting is hard</h3><p class="mut" data-i="altP">Keep the cursor on a button and the app presses it for you. The button fills with colour while the time runs, from 0.8 to 2.5 seconds, as you choose. A finger or a regular mouse works too.</p></div>
+</section>
+
+<section class="band dark">
+  <div class="half"><h2 data-i="sig">A shaky movement in, a steady cursor out</h2><p class="lead mut" data-i="sigP">The sensor measures how fast the head turns. The board on the headband removes the tremor and sends the phone only the movement.</p></div>
+  <ol class="path">
+    <li><h3 data-i="s1">Motion sensor</h3><p data-i="s1p">MPU6050: a gyroscope for turning, an accelerometer for tilting. Read 100 times a second.</p></li>
+    <li><h3 data-i="s2">ESP32 board</h3><p data-i="s2p">Ignores everything slower than 3° per second, smooths the rest and corrects drift while the head is still.</p></li>
+    <li><h3>Bluetooth</h3><p data-i="s3p">Introduces itself as a mouse named “HeadWay”. No drivers and no pairing with our app.</p></li>
+    <li><h3 data-i="s4">Phone or computer</h3><p data-i="s4p">Shows its normal cursor: Android, iPhone and iPad through AssistiveTouch, Windows, macOS.</p></li>
+  </ol>
+  <div class="plot"><h3 data-i="g1">What the sensor feels</h3><p class="mut" data-i="g1p">Tremor, one turn of the head, tremor</p><svg id="raw" role="img" aria-label="Turning speed with tremor"></svg></div>
+  <div class="plot"><h3 data-i="g2">What the cursor does</h3><p class="mut" data-i="g2p">It stands still until the head really turns</p><svg id="out" role="img" aria-label="Cursor speed without tremor"></svg></div>
+  <p class="note mut" data-i="gN">Both lines are calculated with the formula and settings from the HeadWay firmware for a made-up movement. This is not a recording of a person.</p>
+</section>
+
+<section class="band paper" id="device">
+  <div class="half"><h2 data-i="dev">Built on headphones you already own</h2><p class="lead mut" data-i="devP">A sensor and a small board on a headband, joined by four wires. The first version is assembled without soldering, and the code and instructions are open.</p></div>
+  <div class="dev" id="dev"><img src="img/device.webp" width="1600" height="1000" alt="" loading="lazy">
+    <div class="lab l1"><b data-i="l1">Sensor, MPU6050</b><span data-i="l1p">Lies flat on top, the arrow facing forward</span></div>
+    <div class="lab l2"><b data-i="l2">ESP32 board</b><span data-i="l2p">Reads the sensor and talks to the phone. The BOOT button lets a helper recalibrate</span></div>
+    <div class="lab l3"><b data-i="l3">Headband</b><span data-i="l3p">Old headphones or a hair band; the sensor must sit firmly</span></div>
+  </div>
+  <div class="price">
+    <div><p class="big">10–15<span data-i="k"> k</span> ₸</p><p class="lead mut" style="margin-top:22px" data-i="cost">for all the parts, about 20–30 US dollars. Eye trackers and professional speech devices usually cost from hundreds to thousands of dollars.</p></div>
+    <dl class="rows">
+      <div><dt data-i="c1">ESP32 DevKit V1 board</dt><dd data-i="c1p">3–4 thousand ₸</dd></div>
+      <div><dt data-i="c2">MPU6050 sensor (GY-521)</dt><dd data-i="c2p">1–1.5 thousand ₸</dd></div>
+      <div><dt data-i="c3">Four connecting wires</dt><dd>300 ₸</dd></div>
+      <div><dt data-i="c4">Small power bank</dt><dd data-i="c4p">3–5 thousand ₸</dd></div>
+      <div><dt data-i="c5">Headband or old headphones, glue, ties</dt><dd data-i="c5p">from home</dd></div>
+      <div><dt><a href="https://github.com/Ainarrka/headway/blob/main/firmware/README.md" data-i="guide">Assembly guide (in Russian)</a></dt><dd></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="app">
+  <div class="half"><h2 data-i="app">From a head movement to a message</h2><p class="lead mut" data-i="appP">The HeadWay app is made for a cursor that is moved by the head: large targets, one step at a time, an answer to every press.</p></div>
+  <ol class="shots">
+    <li class="shot"><img data-shot="talk" width="780" height="1760" alt="" loading="lazy"><h3 data-i="a1">Choose a phrase</h3><p class="mut" data-i="a1p">“Yes” and “No” are always in place. The phone says the chosen phrase out loud and shows it in large letters for the person nearby.</p></li>
+    <li class="shot"><img data-shot="write" width="780" height="1760" alt="" loading="lazy"><h3 data-i="a2">Or write your own</h3><p class="mut" data-i="a2p">A keyboard with all nine Kazakh letters. The app suggests whole words and learns the ones you use.</p></li>
+    <li class="shot"><img data-shot="send" width="780" height="1760" alt="" loading="lazy"><h3 data-i="a3">Send it to someone close</h3><p class="mut" data-i="a3p">The phrase opens in WhatsApp, Telegram or SMS, already typed and addressed. One more press sends it.</p></li>
+  </ol>
+  <ul class="facts">
+    <li><h3 data-i="f1">Kazakh first</h3><p data-i="f1p">Russian and English are built in too.</p></li>
+    <li><h3 data-i="f2">Works without internet</h3><p data-i="f2p">Ready phrases are recorded in advance.</p></li>
+    <li><h3 data-i="f3">Stays on the phone</h3><p data-i="f3p">No account, no server, no tracking.</p></li>
+    <li><h3 data-i="f4">Pain from 0 to 10</h3><p data-i="f4p">And ten places on the body to show where it hurts.</p></li>
+    <li><h3 data-i="f5">No swiping needed</h3><p data-i="f5p">Everything that scrolls also has large up and down buttons.</p></li>
+    <li><h3 data-i="f6">Your own phrases</h3><p data-i="f6p">Save what you say often and use it in one press.</p></li>
+  </ul>
+</section>
+
+<section class="band red">
+  <div><h2 data-i="sos">When help is needed now</h2>
+    <ol><li><h3 data-i="e1">One large button</h3><p data-i="e1p">SOS takes up a third of the screen on a phone, so it is hard to miss with a head-moved cursor.</p></li>
+    <li><h3 data-i="e2">A siren and a voice</h3><p data-i="e2p">The phone sounds a loud siren and keeps repeating “Help! I need help!” until someone presses Stop.</p></li>
+    <li><h3 data-i="e3">The right numbers</h3><p data-i="e3p">On the screen: a close contact, 112 and 103. The person or a helper places the call. The app sends nothing on its own.</p></li></ol></div>
+  <img data-shot="sos" width="780" height="1760" alt="" loading="lazy">
+</section>
+
+<section class="band" id="status">
+  <div class="half"><h2 data-i="st">What is ready and what is not</h2><p class="lead mut" data-i="stP">HeadWay is a young project from Kazakhstan. We say plainly how far it has come.</p></div>
+  <div class="stat">
+    <div class="ok"><h3 data-i="st1">Ready</h3><ul><li data-i="r1">The app in three languages, for Android and in the browser</li><li data-i="r2">The device firmware: it compiles, and each change is checked automatically</li><li data-i="r3">The assembly guide</li><li data-i="r4">A measurement mode that records speed and errors</li></ul></div>
+    <div><h3 data-i="st2">Next</h3><ul><li data-i="q1">Testing the device with volunteers</li><li data-i="q2">Testing with people after a stroke or a spinal cord injury</li><li data-i="q3">A natural Kazakh voice recorded by a native speaker</li><li data-i="q4">A wearable version with a battery and a printed case</li></ul></div>
+  </div>
+</section>
+
+<section class="band end"><h2 data-i="end">Technology should not define a person’s limitations. It should expand their possibilities.</h2>
+  <div class="btns"><a class="btn p" href="../" data-app data-i="open">Open the app</a><a class="btn" href="https://github.com/Ainarrka/headway" data-i="code">Code and instructions</a></div></section>
+</main>
+<footer><span>HeadWay, 2026</span><a href="https://github.com/Ainarrka/headway">GitHub</a><a href="https://github.com/Ainarrka/headway/blob/main/LICENSE" data-i="lic">MIT license</a></footer>
+
+<script src="bust.js"></script>
+<script>
+{
+const RU={n1:'Как работает',n2:'Устройство',n3:'Приложение',n4:'Готовность',h1:'Поверните голову. Скажите, что вам нужно.',lead:'HeadWay — это маленькая головная мышь и приложение для общения. Для тех, кто не может пользоваться руками, а иногда и говорить: после инсульта или травмы позвоночника, при ДЦП или БАС.',open:'Открыть приложение',apk:'Скачать для Android',bustA:'Голова в наушниках с маленьким датчиком сверху. Когда она поворачивается, курсор на телефоне двигается.',d0:'Вам что-нибудь нужно?',yes:'Да',no:'Нет',p1:'Дайте, пожалуйста, воды',p2:'Откройте окно, пожалуйста',p3:'Я вас люблю',p4:'Хочу отдохнуть',pause:'Пауза',play:'Продолжить',
+how:'Всё управление — четыре движения',howP:'Ничего не нужно держать и заучивать. Телефон видит HeadWay как обычную Bluetooth-мышь, поэтому она работает и в других приложениях, а не только в нашем.',m1:'Поворот или кивок',m1p:'Двигается курсор. Медленный поворот точнее, быстрый уводит его дальше.',m2:'Наклон вправо и обратно',m2p:'Нажатие. Пока голова наклонена, курсор замирает, и нажатие попадает туда, куда человек целился.',m3:'Наклон влево и обратно',m3p:'Правая кнопка мыши. На Android это «Назад».',m4:'Держать вправо 2 секунды',m4p:'Пауза. Можно отдохнуть, поесть, осмотреться. То же движение снова включает курсор.',alt:'Если наклонять голову трудно',altP:'Задержите курсор на кнопке, и приложение нажмёт её само. Пока идёт время, кнопка заполняется цветом: от 0,8 до 2,5 секунды, как вам удобно. Пальцем и обычной мышью тоже можно.',
+sig:'На входе дрожание, на выходе ровный курсор',sigP:'Датчик измеряет, как быстро поворачивается голова. Плата на ободке убирает дрожание и передаёт телефону только само движение.',s1:'Датчик движения',s1p:'MPU6050: гироскоп для поворотов, акселерометр для наклонов. Опрашивается 100 раз в секунду.',s2:'Плата ESP32',s2p:'Не замечает всё, что медленнее 3° в секунду, сглаживает остальное и убирает уход курсора, пока голова неподвижна.',s3p:'Представляется мышью с именем «HeadWay». Без драйверов и без отдельной привязки к приложению.',s4:'Телефон или компьютер',s4p:'Показывает обычный курсор: Android, iPhone и iPad через AssistiveTouch, Windows, macOS.',g1:'Что чувствует датчик',g1p:'Дрожание, один поворот головы, снова дрожание',g2:'Что делает курсор',g2p:'Стоит на месте, пока голова действительно не повернётся',gN:'Обе линии рассчитаны по формуле и настройкам из прошивки HeadWay для придуманного движения. Это не запись с человека.',
+dev:'Собирается на обычных наушниках',devP:'Датчик и небольшая плата на ободке, между ними четыре провода. Первую версию можно собрать без пайки. Код и инструкции открыты.',l1:'Датчик MPU6050',l1p:'Лежит плашмя сверху, стрелкой вперёд',l2:'Плата ESP32',l2p:'Читает датчик и связывается с телефоном. Кнопкой BOOT помощник запускает калибровку',l3:'Ободок',l3p:'Старые наушники или ободок для волос. Главное, чтобы датчик сидел жёстко',k:' тыс.',cost:'стоят все детали, это примерно 20–30 долларов. Управление взглядом и профессиональные устройства для речи обычно стоят от сотен до тысяч долларов.',c1:'Плата ESP32 DevKit V1',c1p:'3–4 тыс. ₸',c2:'Датчик MPU6050 (GY-521)',c2p:'1–1,5 тыс. ₸',c3:'Четыре провода',c4:'Маленький пауэрбанк',c4p:'3–5 тыс. ₸',c5:'Ободок или старые наушники, клей, стяжки',c5p:'есть дома',guide:'Инструкция по сборке',
+app:'От движения головы до сообщения',appP:'Приложение HeadWay сделано под курсор, которым управляют головой: крупные кнопки, один шаг за раз, ответ на каждое нажатие.',a1:'Выберите фразу',a1p:'«Да» и «Нет» всегда на месте. Телефон произносит фразу вслух и показывает её крупно для того, кто рядом.',a2:'Или напишите своё',a2p:'Клавиатура со всеми девятью казахскими буквами. Приложение подсказывает слова и запоминает ваши.',a3:'Отправьте близкому',a3p:'Фраза открывается в WhatsApp, Telegram или SMS: текст и адресат уже на месте. Ещё одно нажатие, и она отправлена.',f1:'Сначала казахский',f1p:'Русский и английский тоже встроены.',f2:'Работает без интернета',f2p:'Готовые фразы записаны заранее.',f3:'Всё остаётся в телефоне',f3p:'Без аккаунта, сервера и слежки.',f4:'Боль от 0 до 10',f4p:'И десять мест на теле, чтобы показать, где болит.',f5:'Листать пальцем не нужно',f5p:'Там, где экран прокручивается, есть большие кнопки вверх и вниз.',f6:'Свои фразы',f6p:'Сохраните то, что говорите часто, и нажимайте один раз.',
+sos:'Когда помощь нужна сейчас',e1:'Одна большая кнопка',e1p:'На телефоне SOS занимает треть экрана: по ней трудно промахнуться, даже если курсор двигает голова.',e2:'Сирена и голос',e2p:'Телефон включает громкую сирену и повторяет «Помогите! Мне нужна помощь!», пока кто-нибудь не нажмёт «Остановить».',e3:'Нужные номера',e3p:'На экране близкий человек, 112 и 103. Звонит сам человек или помощник. Приложение ничего не отправляет само.',
+st:'Что готово, а что ещё нет',stP:'HeadWay — молодой проект из Казахстана. Говорим прямо, на каком он этапе.',st1:'Готово',st2:'Дальше',r1:'Приложение на трёх языках, для Android и в браузере',r2:'Прошивка устройства: собирается, каждое изменение проверяется автоматически',r3:'Инструкция по сборке',r4:'Режим замеров, который записывает скорость и ошибки',q1:'Испытания устройства с добровольцами',q2:'Испытания с людьми после инсульта и травмы позвоночника',q3:'Живой казахский голос, записанный носителем языка',q4:'Носимая версия с аккумулятором и напечатанным корпусом',end:'Технология не должна определять, чего человек не может. Она должна расширять то, что он может.',code:'Код и инструкции',lic:'Лицензия MIT'};
+const KK={n1:'Қалай жұмыс істейді',n2:'Құрылғы',n3:'Қосымша',n4:'Дайындығы',h1:'Басыңызды бұрыңыз. Не керегін айтыңыз.',lead:'HeadWay — кішкентай бас тышқаны мен сөйлесу қосымшасы. Ол инсульттан не омыртқа жарақатынан кейін, БЦП немесе БАС кезінде қолын қозғалта алмайтын, кейде сөйлей алмайтын адамдарға арналған.',open:'Қосымшаны ашу',apk:'Android үшін жүктеу',bustA:'Үстінде кішкентай датчигі бар құлаққап киген бас. Бас бұрылғанда телефондағы курсор жылжиды.',d0:'Сізге бірдеңе керек пе?',yes:'Иә',no:'Жоқ',p1:'Су беріңізші',p2:'Терезені ашыңызшы',p3:'Сізді жақсы көремін',p4:'Демалғым келеді',pause:'Кідірту',play:'Жалғастыру',
+how:'Бүкіл басқару — төрт қимыл',howP:'Ештеңені ұстап тұрудың да, жаттаудың да керегі жоқ. Телефон HeadWay құрылғысын кәдімгі Bluetooth тышқаны деп таниды, сондықтан ол басқа қосымшаларда да жұмыс істейді.',m1:'Бұру немесе изеу',m1p:'Курсор жылжиды. Баяу бұрсаңыз дәлірек, жылдам бұрсаңыз алысырақ барады.',m2:'Оңға еңкейтіп, қайтару',m2p:'Басу. Бас еңкейіп тұрғанда курсор қозғалмайды, сондықтан көздеген жеріңіз басылады.',m3:'Солға еңкейтіп, қайтару',m3p:'Тышқанның оң жақ батырмасы. Android-та бұл «Артқа».',m4:'Оңға 2 секунд ұстау',m4p:'Үзіліс. Демалуға, тамақ ішуге болады. Сол қимыл курсорды қайта қосады.',alt:'Басты еңкейту қиын болса',altP:'Курсорды батырма үстінде ұстап тұрыңыз, қосымша оны өзі басады. Уақыт өтіп жатқанда батырма түспен толады: өзіңіз таңдайсыз, 0,8-ден 2,5 секундқа дейін. Саусақпен де, кәдімгі тышқанмен де басуға болады.',
+sig:'Діріл кіреді, тұрақты курсор шығады',sigP:'Датчик бастың қаншалықты жылдам бұрылғанын өлшейді. Құлаққаптағы плата дірілді алып тастап, телефонға тек қимылдың өзін жібереді.',s1:'Қозғалыс датчигі',s1p:'MPU6050: бұрылуға гироскоп, еңкеюге акселерометр. Секундына 100 рет оқылады.',s2:'ESP32 платасы',s2p:'Секундына 3°-тан баяу қимылды елемейді, қалғанын тегістейді, бас қозғалмай тұрғанда курсордың ығысуын түзетеді.',s3p:'Өзін «HeadWay» деген тышқан ретінде таныстырады. Драйвер де, қосымшаға бөлек қосу да керек емес.',s4:'Телефон немесе компьютер',s4p:'Кәдімгі курсорды көрсетеді: Android, AssistiveTouch арқылы iPhone мен iPad, Windows, macOS.',g1:'Датчик не сезеді',g1p:'Діріл, басты бір рет бұру, тағы діріл',g2:'Курсор не істейді',g2p:'Бас шынымен бұрылғанша орнынан қозғалмайды',gN:'Екі сызық та HeadWay прошивкасындағы формула мен баптаулар бойынша ойдан алынған қимыл үшін есептелген. Бұл адамнан алынған жазба емес.',
+dev:'Кәдімгі құлаққапқа құрастырылады',devP:'Құлаққапта датчик пен шағын плата, олардың арасында төрт сым. Алғашқы нұсқаны дәнекерлеусіз құрастыруға болады. Код пен нұсқаулық ашық.',l1:'MPU6050 датчигі',l1p:'Үстінде жатады, көрсеткісі алға қарайды',l2:'ESP32 платасы',l2p:'Датчикті оқып, телефонмен байланысады. Көмекші BOOT батырмасымен қайта калибрлейді',l3:'Құлаққап доғасы',l3p:'Ескі құлаққап немесе шашқа тағатын доға. Датчик мықтап бекітілуі керек',k:' мың',cost:'барлық бөлшектің бағасы, шамамен 20–30 доллар. Көзбен басқаратын және сөйлеуге арналған кәсіби құрылғылар әдетте жүздеген, тіпті мыңдаған доллар тұрады.',c1:'ESP32 DevKit V1 платасы',c1p:'3–4 мың ₸',c2:'MPU6050 датчигі (GY-521)',c2p:'1–1,5 мың ₸',c3:'Төрт сым',c4:'Кішкентай пауэрбанк',c4p:'3–5 мың ₸',c5:'Доға немесе ескі құлаққап, желім, қамыттар',c5p:'үйде бар',guide:'Құрастыру нұсқаулығы (орысша)',
+app:'Бас қимылынан хабарламаға дейін',appP:'HeadWay қосымшасы баспен басқарылатын курсорға арналған: ірі батырмалар, бір уақытта бір қадам, әр басуға жауап.',a1:'Фразаны таңдаңыз',a1p:'«Иә» мен «Жоқ» әрқашан орнында. Телефон фразаны дауыстап айтады және жандағы адамға ірі әріппен көрсетеді.',a2:'Немесе өзіңіз жазыңыз',a2p:'Қазақ тілінің тоғыз әрпі де бар пернетақта. Қосымша сөздерді ұсынады және сіз қолданатын сөздерді есте сақтайды.',a3:'Жақын адамға жіберіңіз',a3p:'Фраза WhatsApp, Telegram немесе SMS ішінде ашылады: мәтіні мен алушысы дайын. Тағы бір рет бассаңыз, жіберіледі.',f1:'Алдымен қазақша',f1p:'Орыс және ағылшын тілдері де бар.',f2:'Интернетсіз жұмыс істейді',f2p:'Дайын фразалар алдын ала жазылған.',f3:'Бәрі телефонда қалады',f3p:'Аккаунт та, сервер де, бақылау да жоқ.',f4:'Ауырсыну 0-ден 10-ға дейін',f4p:'Қай жері ауыратынын көрсететін он орын бар.',f5:'Саусақпен сырғыту керек емес',f5p:'Экран жылжитын жерде жоғары және төмен деген үлкен батырмалар бар.',f6:'Өз фразаларыңыз',f6p:'Жиі айтатыныңызды сақтап, бір рет басыңыз.',
+sos:'Көмек дәл қазір керек болғанда',e1:'Бір үлкен батырма',e1p:'Телефонда SOS экранның үштен бірін алады: курсорды баспен жылжытса да, оны басу оңай.',e2:'Дабыл мен дауыс',e2p:'Телефон қатты дабыл қосып, біреу «Тоқтату» батырмасын басқанша «Көмектесіңіз! Маған көмек керек!» деп қайталайды.',e3:'Керек нөмірлер',e3p:'Экранда жақын адам, 112 және 103. Қоңырауды адамның өзі немесе көмекші шалады. Қосымша өздігінен ештеңе жібермейді.',
+st:'Не дайын, не әлі дайын емес',stP:'HeadWay — Қазақстандағы жас жоба. Қай кезеңде екенін ашық айтамыз.',st1:'Дайын',st2:'Келесі қадамдар',r1:'Үш тілдегі қосымша: Android үшін және браузерде',r2:'Құрылғы прошивкасы: жиналады, әр өзгеріс автоматты түрде тексеріледі',r3:'Құрастыру нұсқаулығы',r4:'Жылдамдық пен қателерді жазатын сынақ режимі',q1:'Құрылғыны еріктілермен сынау',q2:'Инсульттан және омыртқа жарақатынан кейінгі адамдармен сынау',q3:'Ана тілінде сөйлейтін адам жазған табиғи қазақ дауысы',q4:'Аккумуляторы мен басып шығарылған корпусы бар киілетін нұсқа',end:'Технология адамның шектеуін анықтамауы керек. Ол адамның мүмкіндігін кеңейтуі керек.',code:'Код пен нұсқаулық',lic:'MIT лицензиясы'};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const EN={play:'Resume'};$$('[data-i]').forEach(e=>EN[e.dataset.i]=e.textContent);EN.bustA=$('#bust').getAttribute('aria-label');
+const D={en:EN,ru:RU,kk:KK};let L='en',running=true;
+const q=new URLSearchParams(location.search).get('lang');let kept;try{kept=localStorage.getItem('hw.site')}catch(e){}
+const guess=(navigator.languages||[navigator.language]).map(x=>x.slice(0,2)).find(x=>D[x]);
+function setLang(l){L=D[l]?l:'en';document.documentElement.lang=L;
+  $$('[data-i]').forEach(e=>e.textContent=D[L][e.dataset.i]??EN[e.dataset.i]);$('#bust').setAttribute('aria-label',D[L].bustA);
+  $$('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  $$('[data-shot]').forEach(i=>i.src=`img/${i.dataset.shot}-${L}.webp`);
+  $('#ctl').textContent=D[L][running?'pause':'play'];if(said)$('#said').textContent=D[L][said];}
+$('#lang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;setLang(b.dataset.l);try{localStorage.setItem('hw.site',L)}catch(e){}};
+
+/* ---- opening: the head and the cursor are one movement ---- */
+let said='';const scr=$('#scr'),cur=$('#cur'),keyOf={yes:'yes',no:'no',water:'p1',window:'p2',love:'p3',rest:'p4'};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pos={x:.5,y:.62},aim={x:.5,y:.62},pose={roll:0};let bust=null,visible=true,voice=null,hold=0;
+const center=b=>{const s=scr.getBoundingClientRect(),r=b.getBoundingClientRect();return{x:(r.left+r.width*.62-s.left)/s.width,y:(r.top+r.height*.5-s.top)/s.height}};
+function over(){const s=scr.getBoundingClientRect(),X=s.left+pos.x*s.width+3,Y=s.top+pos.y*s.height+3;return $$('#scr button').find(b=>{const r=b.getBoundingClientRect();return X>r.left&&X<r.right&&Y>r.top&&Y<r.bottom})}
+function press(b,sound){said=keyOf[b.dataset.p];const el=$('#said');el.textContent=D[L][said];el.classList.add('on');b.classList.add('hit');
+  clearTimeout(press.t);press.t=setTimeout(()=>{el.classList.remove('on');b.classList.remove('hit')},1100);
+  if(sound){try{voice&&voice.pause();voice=new Audio(`../a/${b.dataset.p}-${L}.mp3`);voice.play().catch(()=>{})}catch(e){}}}
+function paint(){const w=scr.clientWidth,h=scr.clientHeight;cur.style.transform=`translate(${pos.x*w}px,${pos.y*h}px)`;
+  const o=over();$$('#scr button').forEach(b=>b.classList.toggle('aim',b===o));
+  if(bust){const n=innerWidth<=1000;bust.draw({view:-152,tilt:9,yaw:-(pos.x-.5)*46+4,pitch:(pos.y-.55)*34,roll:pose.roll,zoom:n?.5:.49,y:n?-.3:-.08,x:n?.25:.2})}}
+/* script of the demo: aim, tilt, speak, rest */
+const plan=['water','love','window','yes'];let step=0,t0=0,phase='aim',from={...pos},last=0;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function tick(now){requestAnimationFrame(tick);if(!visible||document.hidden){t0+=now-last;last=now;return}
+  const dt=Math.min(50,now-last);last=now;
+  if(hold>now){const k=1-Math.exp(-dt/70);pos.x+=(aim.x-pos.x)*k;pos.y+=(aim.y-pos.y)*k;pose.roll*=Math.exp(-dt/110);phase='aim';from={...pos};t0=now;paint();return}
+  if(!running)return;
+  const b=$(`#scr [data-p=${plan[step]}]`),t=now-t0;
+  if(phase==='aim'){const c=center(b),k=ease(Math.min(1,t/1500));pos.x=from.x+(c.x-from.x)*k;pos.y=from.y+(c.y-from.y)*k;if(t>1750){phase='tilt';t0=now}}
+  else if(phase==='tilt'){const k=Math.min(1,t/760);pose.roll=-20*Math.sin(Math.PI*k);if(k===1){pose.roll=0;press(b);phase='rest';t0=now}}
+  else if(t>2100){phase='aim';from={...pos};t0=now;step=(step+1)%plan.length}
+  paint()}
+scr.addEventListener('pointermove',e=>{const s=scr.getBoundingClientRect();aim.x=(e.clientX-s.left)/s.width;aim.y=(e.clientY-s.top)/s.height;hold=performance.now()+3500;if(calm){Object.assign(pos,aim);paint()}});
+scr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail){hold=performance.now()+3500;pose.roll=calm?0:-18}press(b,true)});
+$('#ctl').onclick=()=>{running=!running;last=performance.now();t0=last;from={...pos};phase='aim';$('#ctl').textContent=D[L][running?'pause':'play']};
+new IntersectionObserver(e=>visible=e[0].isIntersecting).observe($('#stage'));
+
+/* ---- signal: the same formula as shape() and moveCursor() in the firmware ---- */
+const DEAD=3,POW=1.4,SENS=.35,SM=.35,N=700,raw=[],out=[];
+for(let i=0,v=0;i<N;i++){const t=i/100,tr=1.5*Math.sin(t*31)+.8*Math.sin(t*47+1)+.45*Math.sin(t*19+2),turn=34*Math.exp(-(((t-3.4)/.62)**2)),r=tr+turn;raw.push(r);
+  const a=Math.abs(r),s=a<DEAD?0:Math.sign(r)*Math.pow(a-DEAD,POW)*.1*SENS;v+=SM*(s-v);out.push(v)}
+function plot(id,d,color){const s=$(id),w=s.clientWidth,h=s.clientHeight,hi=Math.max(...d),lo=Math.min(0,...d),y=v=>h-2-(v-lo)/(hi-lo)*(h-6);
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="#74757a"/><polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" points="${d.map((v,i)=>(i/(N-1)*w).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`}
+/* leader lines end exactly on the drawing */
+function lead(){const d=$('#dev'),im=d.querySelector('img').getBoundingClientRect(),o=d.getBoundingClientRect(),P=[[.489,.338],[.696,.655],[.297,.5]];
+  P.forEach(([x,y],i)=>{const l=d.querySelector('.l'+(i+1));if(innerWidth<=1100){l.style.top='';return}l.style.top=im.top-o.top+y*im.height+'px';const px=im.left+x*im.width,r=l.getBoundingClientRect();d.style.setProperty('--w'+(i+1),Math.max(0,i<2?r.left-px-6:px-r.right-6)+'px')})}
+const size=()=>{plot('#raw',raw,'#f4f4f0');plot('#out',out,'#7c92ff');lead();paint()};
+const ro=new ResizeObserver(size);ro.observe(document.body);$('#dev img').addEventListener('load',size);
+
+setLang(D[q]?q:D[kept]?kept:guess||'en');
+if(calm){running=false;Object.assign(pos,center($('#scr [data-p=water]')));press($('#scr [data-p=water]'));clearTimeout(press.t);$('#ctl').hidden=true}
+paint();
+Bust($('#bust'),'bust.bin').then(b=>{bust=b;paint()}).catch(()=>{const i=new Image();i.className='still';i.src='img/still.webp';i.alt=D[L].bustA;$('#bust').replaceWith(i)});
+requestAnimationFrame(t=>{last=t0=t;tick(t)});
+}
+</script>
+</body>
+</html>

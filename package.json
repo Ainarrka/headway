@@ -6,7 +6,7 @@
   "scripts": {
     "build:web": "python3 app-src/build.py",
     "android:add": "cap add android",
-    "android:icons": "capacitor-assets generate --android --iconBackgroundColor \"#1f2937\" --iconBackgroundColorDark \"#1f2937\" --splashBackgroundColor \"#e9e2d3\" --splashBackgroundColorDark \"#1f2937\"",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor \"#2447ff\" --iconBackgroundColorDark \"#2447ff\" --splashBackgroundColor \"#edede8\" --splashBackgroundColorDark \"#1b1c1e\"",
     "android:sync": "cap sync android"
   },
   "dependencies": {
