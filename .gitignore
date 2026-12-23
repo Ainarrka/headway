@@ -14,3 +14,7 @@ Thumbs.db
 .vscode/
 .idea/
 __pycache__/
+
+# Firebase emulator logs
+*-debug.log
+.firebase/

@@ -83,7 +83,7 @@ input,textarea{width:100%;border:1px solid var(--edge);border-radius:var(--r);ba
 .opt[aria-pressed=true] small{color:#d3d3cd}
 .onb .foot{display:grid;gap:10px;padding-top:10px}
 .skip{background:var(--paper);border:1px solid var(--edge)}
-.skip.warn{color:#fff;background:var(--sos);--fill:var(--sos-dark)}
+.skip.warn,.btn3.warn{color:#fff;background:var(--sos);--fill:var(--sos-dark)}
 
 /* shell */
 .app{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
@@ -182,6 +182,29 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
 .alarm p{font-size:24px;line-height:1.7}
 .alarm a{display:inline-block;padding:6px 2px}
 .stop{min-height:92px;background:#fff;color:var(--ink);font-size:28px;border-radius:var(--r)}
+.alarm #alarmSt{font-size:22px;line-height:1.35;margin-bottom:10px}
+.ask{background:var(--stone);color:var(--ink);grid-template-rows:1fr auto auto;gap:12px;justify-items:center}
+.ask>*{width:100%;max-width:640px}
+.askt{align-self:center}
+.ask h2{font-size:clamp(38px,9vw,64px);overflow-wrap:anywhere}
+.ask p{color:var(--mut);font-size:19px;line-height:1.4;margin-top:14px}
+.ask .btn3,.ask .skip{min-height:92px;font-size:24px}
+
+/* account */
+.onb label{font-size:17px;display:grid;gap:6px}
+.err{color:var(--sos);font-size:18px;min-height:1.4em}
+.onb .body>.lnk,.box .lnk{align-self:start;min-height:54px;text-align:left;text-decoration:underline;text-underline-offset:4px;font-size:18px;padding:0 4px}
+.box .code{white-space:nowrap;font-size:clamp(28px,8.4vw,42px);font-weight:300;letter-spacing:.04em;line-height:1.1;color:var(--ink);user-select:all;-webkit-user-select:all}
+.b small{display:block;font-size:15px;color:var(--mut);margin-bottom:2px}
+button.b{color:inherit}
+.b.sos{border-left:6px solid var(--sos)}
+.sent{align-self:flex-end;color:var(--mut);font-size:16px;flex:none}
+.sent.bad{color:var(--sos)}
+.helper .panel,.helper #fwd,.helper #callb,.helper #sos,.helper .sidesos,.helper #gCont,.helper #gMsgr{display:none}
+.helper .chat.on{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.helper .their{border-top:1px solid var(--ink);background:var(--paper);padding:10px}
+.helper .tabbar{grid-template-columns:repeat(3,1fr)}
+.helper #v-help.on{grid-template:auto 1fr/minmax(0,1fr)}.helper .sosw{display:none}
 
 /* settings */
 #v-settings.on{overflow:auto;padding:calc(var(--st) + 24px) var(--pad) 100px}
@@ -201,7 +224,7 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
 .ptr .updn.can{display:grid}
 .updn button{width:68px;height:68px;display:grid;place-items:center}
 .updn button+button{border-top:1px solid var(--line)}
-.toast{display:none;position:fixed;left:50%;translate:-50% 0;bottom:calc(92px + var(--sb));z-index:50;background:var(--ink);color:#fff;padding:16px 22px;border-radius:var(--r);width:max-content;max-width:min(92vw,520px);font-size:18px;line-height:1.3}
+.toast{display:none;position:fixed;left:50%;translate:-50% 0;top:calc(84px + var(--st));z-index:30;pointer-events:none;background:var(--ink);color:#fff;padding:16px 22px;border-radius:var(--r);width:max-content;max-width:min(92vw,520px);font-size:18px;line-height:1.3}
 
 /* measurement */
 .tq{color:var(--mut)}
@@ -274,7 +297,7 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
  .list{align-self:end;border-bottom:0}.li{min-height:clamp(80px,13vh,112px);padding:12px 32px}.li b{font-size:24px}.info{padding:20px 32px 32px;font-size:17px;background:var(--paper);border-top:1px solid var(--line)}
  #v-settings.on{padding:40px 48px 110px}
  .set{max-width:1180px;column-gap:64px}
- .updn{bottom:20px;right:20px}.toast{bottom:28px}
+ .updn{bottom:20px;right:20px}
  .gate{grid-template:auto 1fr auto auto/minmax(0,1fr) minmax(0,1.1fr);column-gap:5vw;padding:32px 0 40px 5vw}
  .gate .art{grid-area:1/2/5/3;object-position:50% 100%;background:var(--paper);margin:-32px 0 -40px;height:calc(100% + 72px);padding:40px 40px 0}
  .gate .mid{grid-row:3;border:0;padding:0 0 36px}.gate h2{font-size:clamp(46px,5vw,76px)}.gsub{font-size:21px;margin-top:18px}
@@ -310,6 +333,7 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
   <div class="bot">
     <button class="start" id="go" data-d></button>
     <button class="alt" id="go2" data-d></button>
+    <button class="alt" id="go3" data-d hidden></button>
     <div class="langs" data-langs></div>
   </div>
 </div>
@@ -319,6 +343,12 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
   <div class="body" id="obody"></div>
   <div class="foot"><button class="btn3" id="onext" data-d></button><button class="skip" id="oskip" data-d></button></div>
 </div>
+
+<form class="onb" id="auth" novalidate hidden>
+  <div class="bar"><button class="back" id="ax" type="button" data-d></button></div>
+  <div class="body" id="abody"></div>
+  <div class="foot"><button class="btn3" id="ago" type="submit" data-d></button><button class="skip" id="aalt" type="button" data-d></button></div>
+</form>
 
 <div class="onb tst" id="tst" hidden>
   <div class="bar"><button class="back" id="tx" data-d aria-label="close"></button><div class="prog"><i id="tprog"></i></div></div>
@@ -344,7 +374,7 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
     <div class="mlang"><div class="langs" data-langs></div></div>
 
     <section class="view chat" id="v-phrases">
-      <div class="chead"><span class="av" id="cav"></span><div class="who"><b id="cwho"></b><small id="cstat"></small></div><div class="langs" data-langs></div><button class="tb" id="fwd" data-d aria-pressed="false"></button><button class="tb" id="chatclr" data-d></button></div>
+      <div class="chead"><span class="av" id="cav"></span><div class="who"><b id="cwho"></b><small id="cstat"></small></div><div class="langs" data-langs></div><button class="tb" id="callb" data-d></button><button class="tb" id="fwd" data-d aria-pressed="false"></button><button class="tb" id="chatclr" data-d></button></div>
       <div class="msgs" id="msgs" aria-live="polite"></div>
       <div class="their"><button class="tb" id="mic2" data-d hidden></button><input id="heard2" type="text" autocomplete="off"><button class="tb pri" id="send2" data-d></button></div>
       <div class="panel"><div class="chips" id="cats"></div><div class="yn" id="quick"></div><div class="tiles" id="tiles"></div><div class="pager" id="pager" hidden><button id="pgu" data-d></button><span id="pgn"></span><button id="pgd" data-d></button></div></div>
@@ -380,16 +410,18 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
       <h1 data-t="help"></h1><p class="sub" data-t="helpSub"></p>
       <div class="sosw"><button class="sos" id="sos" data-d>SOS<small data-t="sosBtn"></small></button></div>
       <div class="list" id="calls"></div>
-      <p class="info" data-t="sosInfo"></p>
+      <p class="info" id="sosinfo"></p>
     </section>
 
     <section class="view" id="v-settings">
       <h1 data-t="settings"></h1><p class="sub" data-t="setSub"></p>
       <div class="set">
         <div class="grp"><h3 data-t="sProfile"></h3><div class="box"><input type="text" id="uname"><button class="tb" id="logout" data-d></button></div></div>
-        <div class="grp"><h3 data-t="sContact"></h3><div class="box"><p data-t="contactInfo"></p>
+        <div class="grp" id="gAcc" hidden><h3 data-t="sAcc"></h3><div class="box" id="acc"></div></div>
+        <div class="grp" id="gLink" hidden><h3 data-t="sLink"></h3><div class="box" id="link"></div></div>
+        <div class="grp" id="gCont"><h3 data-t="sContact"></h3><div class="box"><p id="cinfo"></p>
           <input type="text" id="cname"><input type="tel" id="cphone" placeholder="+7 7__ ___ __ __"></div></div>
-        <div class="grp"><h3 data-t="sMsgr"></h3><div class="box"><p data-t="msgrInfo"></p><div class="seg" id="msgr"></div></div></div>
+        <div class="grp" id="gMsgr"><h3 data-t="sMsgr"></h3><div class="box"><p data-t="msgrInfo"></p><div class="seg" id="msgr"></div></div></div>
         <div class="grp"><h3 data-t="sDwell"></h3><div class="box"><p data-t="dwellInfo"></p><div class="seg" id="dwell"></div></div></div>
         <div class="grp"><h3 data-t="sSize"></h3><div class="box"><div class="seg" id="size"></div></div></div>
         <div class="grp"><h3 data-t="sLang"></h3><div class="box"><div class="seg" id="slang"></div></div></div>
@@ -405,9 +437,14 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
 <nav class="tabbar" data-nav></nav>
 
 <div class="alarm" id="alarm" role="alertdialog">
-  <h2 data-t="alarmT"></h2>
-  <p id="alarmWho"></p>
+  <h2 id="alarmH"></h2>
+  <div><p id="alarmSt" role="status"></p><p id="alarmWho"></p></div>
   <button class="stop" id="stop" data-d data-t="stop"></button>
+</div>
+<div class="alarm ask" id="ask" role="alertdialog" aria-labelledby="askq">
+  <div class="askt"><h2 id="askq"></h2><p id="askp"></p></div>
+  <button class="btn3" id="asky" data-d></button>
+  <button class="skip" id="askn" data-d></button>
 </div>
 <div class="updn" id="updn"><button id="scu" data-d></button><button id="scd" data-d></button></div>
 <div class="toast" id="toast" role="status"></div>
@@ -415,6 +452,7 @@ main{position:relative;height:100%;padding-bottom:calc(76px + var(--sb));overflo
 <script>
 {
 const DATA={"quick": [{"id": "yes", "i": "check", "kk": "Иә", "ru": "Да", "en": "Yes"}, {"id": "no", "i": "x", "kk": "Жоқ", "ru": "Нет", "en": "No"}], "cats": [{"id": "basic", "kk": "Негізгі", "ru": "Основное", "en": "Basics", "p": [{"id": "thanks", "i": "heart", "kk": "Рахмет", "ru": "Спасибо", "en": "Thank you"}, {"id": "dunno", "i": "help", "kk": "Білмеймін", "ru": "Не знаю", "en": "I don't know"}, {"id": "wait", "i": "clock", "kk": "Күте тұрыңыз", "ru": "Подождите, пожалуйста", "en": "Please wait"}, {"id": "repeat", "i": "repeat", "kk": "Қайталаңызшы", "ru": "Повторите, пожалуйста", "en": "Please say it again"}, {"id": "got", "i": "check2", "kk": "Түсіндім", "ru": "Понятно", "en": "I understand"}, {"id": "notgot", "i": "msgq", "kk": "Түсінбедім", "ru": "Мне непонятно", "en": "I don't understand"}]}, {"id": "need", "kk": "Қажеттілік", "ru": "Нужды", "en": "Needs", "p": [{"id": "water", "i": "drop", "kk": "Су беріңізші", "ru": "Дайте, пожалуйста, воды", "en": "Some water, please"}, {"id": "food", "i": "food", "kk": "Қарным ашты", "ru": "Хочу есть", "en": "I'm hungry"}, {"id": "wc", "i": "door", "kk": "Дәретханаға барғым келеді", "ru": "Мне нужно в туалет", "en": "I need the toilet"}, {"id": "turn", "i": "rotate", "kk": "Аунатып жатқызыңызшы", "ru": "Переверните меня, пожалуйста", "en": "Please turn me over"}, {"id": "cold", "i": "snow", "kk": "Мен тоңып тұрмын", "ru": "Мне холодно", "en": "I'm cold"}, {"id": "hot", "i": "sun", "kk": "Маған ыстық", "ru": "Мне жарко", "en": "I'm hot"}, {"id": "rest", "i": "moon", "kk": "Демалғым келеді", "ru": "Хочу отдохнуть", "en": "I want to rest"}, {"id": "window", "i": "window", "kk": "Терезені ашыңызшы", "ru": "Откройте окно, пожалуйста", "en": "Please open the window"}, {"id": "light", "i": "bulb", "kk": "Жарықты өшіріңізші", "ru": "Выключите свет, пожалуйста", "en": "Please turn off the light"}]}, {"id": "health", "kk": "Денсаулық", "ru": "Здоровье", "en": "Health", "p": [{"id": "pain", "i": "zap", "kk": "Ауырып тұрмын", "ru": "Мне больно", "en": "I'm in pain"}, {"id": "head", "i": "frown", "kk": "Басым ауырып тұр", "ru": "Болит голова", "en": "I have a headache"}, {"id": "breath", "i": "wind", "kk": "Тыныс алу қиын", "ru": "Мне трудно дышать", "en": "It's hard to breathe"}, {"id": "meds", "i": "pill", "kk": "Дәрімді беріңізші", "ru": "Дайте моё лекарство", "en": "My medicine, please"}, {"id": "doctor", "i": "cross", "kk": "Дәрігерді шақырыңызшы", "ru": "Позовите врача", "en": "Please call a doctor"}, {"id": "fine", "i": "smile", "kk": "Мен жақсымын", "ru": "Я в порядке", "en": "I'm fine"}, {"id": "tired", "i": "battery", "kk": "Шаршадым", "ru": "Нет сил", "en": "I'm tired"}]}, {"id": "talk", "kk": "Сөйлесу", "ru": "Общение", "en": "Talk", "p": [{"id": "hello", "i": "wave", "kk": "Сәлеметсіз бе!", "ru": "Здравствуйте!", "en": "Hello!"}, {"id": "bye", "i": "out", "kk": "Сау болыңыз", "ru": "До свидания", "en": "Goodbye"}, {"id": "how", "i": "msg", "kk": "Қалайсыз?", "ru": "Как вы?", "en": "How are you?"}, {"id": "love", "i": "heart", "kk": "Сізді жақсы көремін", "ru": "Я вас люблю", "en": "I love you"}, {"id": "helpme", "i": "buoy", "kk": "Маған көмектесіңізші", "ru": "Помогите мне, пожалуйста", "en": "Please help me"}, {"id": "phone", "i": "phone", "kk": "Телефонды беріңізші", "ru": "Дайте телефон, пожалуйста", "en": "My phone, please"}, {"id": "tv", "i": "tv", "kk": "Теледидарды қосыңызшы", "ru": "Включите телевизор, пожалуйста", "en": "Please turn on the TV"}]}], "extra": [{"id": "sos", "kk": "Көмектесіңіз! Маған көмек керек!", "ru": "Помогите! Мне нужна помощь!", "en": "Help! I need help!"}, {"id": "test", "kk": "Сәлеметсіз бе! Мен осы қосымша арқылы сөйлеймін.", "ru": "Здравствуйте! Я говорю с помощью этого приложения.", "en": "Hello! I am speaking with this app."}]};
+const CLOUD=null; /* public Firebase settings; null: no accounts, everything stays on the device */
 const T={
 kk:{create:'Профиль жасау',login:'Кіру',haveP:'Менде профиль бар',contAs:'Жалғастыру:',sTest:'Сынақ режимі',tNew:'Жаңа сынақ',tOpen:'Сынақты бастау',tTitle:'Жылдамдық сынағы',tIntro:'Экранда фраза шығады, оны тезірек табыңыз. 10 рет. Уақыт пен қателер жазылады, нәтижені жобада көрсетуге болады.',tWho:'Қатысушы, мысалы: №1',tm_head:'Бас тышқаны',tm_finger:'Саусақ',tm_mouse:'Кәдімгі тышқан',tm_heads:'HeadWay құрылғысы',tm_fingers:'Экранды саусақпен басу',tm_mouses:'Салыстыру үшін',tStart:'Бастау',tAllBtn:'Барлық нәтижелер',tFind:'Табыңыз',tDone:'Нәтиже',tSec:'с',tAvg:'бір фразаға',tAcc:'дәлдік',tSpm:'таңдау/мин',tAgain:'Тағы бір рет',tAll:'Барлық нәтижелер',tWhoS:'Кім',tMeth:'Әдіс',tAvgS:'Орт., с',tSpmS:'/мин',tNone:'Әзірге нәтиже жоқ.',tCsv:'CSV жүктеу',tSaved:'Файл сақталды',tClear:'Тазалау',tSure:'Иә, бәрін өшіру',tCopied:'Кесте көшірілді',tBack:'Артқа',tByM:'Әдіс бойынша орташа',tInfo:'Қатысушылардың жылдамдығын өлшеп, бас тышқанын саусақпен салыстырыңыз.',fwdA:'Жақын адамға жіберу',fwdOnT:'Енді фразалар жіберіледі: {who}',fwdOffT:'Жіберу өшірілді',fwdSend:'Жіберу',sMsgr:'Хабарлама жіберу',msgrInfo:'Сөйлесу бетінде «Жақын адамға жіберу» батырмасын қоссаңыз, таңдаған фразаңыз осы адамға WhatsApp, Telegram немесе SMS арқылы кетеді.',painCat:'Ауырсыну',painQ:'Қаншалықты ауырады? 0 – ауырмайды, 10 – өте қатты',whereQ:'Қай жеріңіз ауырады?',tType:'Сынақ түрі',tt_ph:'Фраза табу',tt_tg:'Шеңберге тию',tHit:'Шеңберді басыңыз',sProfile:'Менің профилім',unamePh:'Атыңыз',logout:'Шығу',next:'Жалғастыру',skip:'Өткізіп жіберу',done:'Бастау',noProfile:'Бұл құрылғыда профиль әлі жоқ. Алдымен профиль жасаңыз.',o1:'Атыңыз кім?',o1s:'Қосымша сізге атыңызбен жүгінеді.',o2:'Сізге кім көмектеседі?',o2s:'SOS басқанда осы адамның нөмірі шығады.',o3:'Қалай басасыз?',o3s:'Кейін Баптауларда өзгертуге болады.',m1:'Басты еңкейтемін',m1s:'HeadWay құрылғысы басады',m2:'Курсорды ұстап тұрамын',m2s:'1–2 секундта өзі басылады',m3:'Саусақпен',m3s:'Телефонды өзім басамын',o4:'Бәрі дайын!',o4s:'Профиль осы құрылғыда сақталды.',gtitle:'Сөйлеу үшін қол керек емес',slogan:'Басыңызды бұрып таңдаңыз, телефон дауыстап айтады.',hi:'Сәлем',with:'Сөйлесіп отырсыз:',sPal:'Түстер',chatHint:'Төмендегі жауапты таңдаңыз: ол хабарлама болып шығады және дауыстап айтылады.',theirPh:'Сізге не айтты?',sendT:'Жіберу',aiCat:'ИИ ұсынысы',aiOn:'ИИ жауап ұсынады',clearChat:'Тазалау',sTheme:'Тақырып',themes:['Ашық','Қараңғы','Телефондағыдай'],ai:'ИИ-көмекші',aiSub:'Сізге не айтқанын жазыңыз немесе микрофонды басыңыз. ИИ жауап нұсқаларын ұсынады, біреуін таңдасаңыз, ол дауыстап айтылады.',heard:'Сізге не айтты? Мысалы: Түскі асқа не жейсіз?',suggest:'Жауап ұсыну',mic:'Тыңдау',micStop:'Тоқтату',listening:'Тыңдап тұрмын…',thinking:'ИИ ойланып жатыр…',aiErr:'ИИ қазір жауап бермеді, қайталап көріңіз.',aiFix:'ИИ: толықтыру',aiOff:'ИИ тек Claude ішінде ашқанда жұмыс істейді.',aiPick:'Жауапты таңдаңыз:',sSrc:'Дауыс көзі',src:['Claude дауысы','Жазбалар','Құрылғы'],phrases:'Сөйлесу',write:'Жазу',help:'Көмек',settings:'Баптаулар',now:'Қазір айтылуда',ph:'Фразаны таңдаңыз — ол осында көрінеді',replay:'Қайталау',
  g:['Қайырлы таң','Қайырлы күн','Қайырлы кеш'],ask:'Не айтқыңыз келеді?',mineCat:'Менің',empty:'Әзірге бос. «Жазу» бөлімінде мәтін жазып, «Сақтау» түймесін басыңыз.',
@@ -446,6 +484,39 @@ en:{create:'Create profile',login:'Sign in',haveP:'I already have a profile',con
  sDwell:'Dwell click',pgUp:'Up',pgDn:'Down',dwellInfo:'Hold the cursor on a button and it clicks itself. Turn it off if you click by tilting your head.',off:'Off',on:'On',
  sView:'Display',sSize:'Text size',size:['Normal','Large','Largest'],sCur:'Large cursor',sContact:'Close contact (SOS)',contactInfo:'Stored on this device only.',cname:'Name, e.g. Mum',
  sMine:'My phrases',none:'None yet.',del:'Remove',start:'Start',gsub:'A speech helper you control with your head. Press once to turn on sound.',smsBody:'I need help! (HeadWay)'}};
+/* account, close people, calls */
+const TA={
+kk:{heardAdd:'Қосу',sAcc:'Аккаунт',accNew:'Аккаунт ашу',accIn:'Кіру',accNo:'Аккаунтсыз',accInfo:'Аккаунт ашсаңыз, баптаулар мен өз фразаларыңыз сақталады, оларды басқа телефоннан да ашуға болады. Жақын адамыңызбен қосымша ішінде хат жазыса аласыз.',accUpS:'Жадыңызда сақтаңыз: осы email және құпиясөзбен кез келген телефоннан кіресіз.',accInS:'Баптауларыңыз бен фразаларыңыз осы телефонға жүктеледі.',email:'Email',pass:'Құпиясөз',passHint:'Кемінде 8 таңба',passShow:'Құпиясөзді көрсету',passHide:'Құпиясөзді жасыру',forgot:'Құпиясөзді ұмыттым',resetT:'Құпиясөзді қалпына келтіру',resetS:'Email жазыңыз. Жаңа құпиясөз қоюға арналған сілтеме жібереміз.',resetGo:'Хат жіберу',resetOk:'Егер мұндай аккаунт болса, хат жіберілді. «Спам» қалтасын да қараңыз.',haveAcc:'Аккаунтым бар',noAcc:'Аккаунтым жоқ',
+ privacy:'Аккаунтта сақталады: атыңыз, баптаулар, жақын адамның нөмірі, өз фразаларыңыз және жазу кеңестері. Жақын адамға жіберілген хабарламалар да серверде сақталады. Аккаунтты кез келген уақытта өшіруге болады.',wait:'Күте тұрыңыз…',
+ e_mail:'Email дұрыс жазылмаған.',e_pass:'Құпиясөз кемінде 8 таңба болуы керек.',e_used:'Бұл email тіркелген. «Аккаунтым бар» түймесін басыңыз.',e_wrong:'Email немесе құпиясөз қате.',e_net:'Интернет жоқ. Байланысты тексеріп, қайталаңыз.',e_many:'Тым көп әрекет жасалды. Біраздан кейін қайталаңыз.',e_any:'Болмады. Қайталап көріңіз.',e_code:'Код қате немесе мерзімі өткен. Жаңа код сұраңыз.',e_own:'Бұл сіздің өз кодыңыз. Оны жақын адамыңызға беріңіз.',e_num:'Нөмір толық емес. Мысалы: +7 701 123 45 67',
+ r0:'Қосымшаны қалай қолданасыз?',r0s:'Осыған қарай экрандар өзгереді.',rUser:'Мен осы арқылы сөйлеймін',rUsers:'Фразалар, пернетақта, SOS',rHelp:'Мен жақын адамға көмектесемін',rHelps:'Хабарламалар мен SOS аламын',o4a:'Деректеріңіз аккаунтта сақталады.',
+ cq:'Кодты енгізіңіз',cqs:'Кодты сөйлейтін адамның қосымшасынан алыңыз: Баптаулар, «Байланыс».',codePh:'Мысалы: ABCD-EFGH',connect:'Қосылу',
+ saved2:'Бәрі аккаунтта сақталды',saving:'Сақталып жатыр…',offl:'Интернет жоқ. Қосылғанда сақталады.',saveErr:'Аккаунтқа сақталмады. Деректер осы телефонда тұр.',outQ:'Аккаунттан шығасыз ба?',outS:'Осы телефондағы деректер өшіріледі, аккаунтта қалады.',outNo:'Интернет жоқ, сондықтан соңғы өзгерістер аккаунтқа жетпеді. Байланыс қосылғанда шығыңыз.',delAcc:'Аккаунтты өшіру',delQ:'Аккаунт өшірілсін бе?',delS:'Баптаулар, фразалар және хабарламалар біржола өшеді. Растау үшін құпиясөзді енгізіңіз.',delDone:'Аккаунт өшірілді',cancel:'Болдырмау',
+ sLink:'Байланыс',linkInfo:'Жақын адамыңыз өз телефонында HeadWay ашып, аккаунт жасап, осы кодты енгізеді. Содан кейін хабарламалар мен SOS оның HeadWay қосымшасына барады.',mkCode:'Код алу',codeOnce:'Код бір адамға арналған, 24 сағат жарамды.',linked:'Қосылған',unlink:'Ажырату',unlinkQ:'Ажыратылсын ба: {who}?',unlinkS:'Енді бір-біріңізге хабарлама жаза алмайсыз. Қайта қосылу үшін жаңа код керек.',nowLinked:'Байланыс орнады: {who}',noLink:'Әзірге ешкім қосылмаған',helperInfo:'Хабарлама мен SOS осы телефонда HeadWay ашық тұрғанда ғана көрінеді. Шұғыл жағдайда қоңырау соғуға келісіп қойыңыз.',
+ stWait:'Интернет қосылғанда жіберіледі',stOk:'Жіберілді: {who}',stErr:'Жіберілмеді',writeTo:'Хабарлама жазыңыз',hEmpty:'Мұнда хабарламалар шығады.',
+ callA:'Қоңырау шалу',callQ:'Қоңырау шалу: {who}?',callY:'Қоңырау шалу',callWeb:'Телефонның қоңырау терезесі ашылады, қоңырауды сонда бастайсыз.',callApp:'Қоңырау бірден басталады, дауыс зорайтқышы қосылады.',callFail:'Тікелей қоңырау шалу мүмкін болмады. Терезе ашылды, қоңырау түймесін басыңыз.',
+ sosHw:'SOS қатты дабыл қосады және «{who}» қосымшасына хабарлама жібереді. Ол HeadWay ашық тұрғанда ғана көрінеді, сондықтан қоңырау да шалыңыз.',sosTo:'Хабарлама жіберілді: {who}',sosNo:'Хабарлама әлі кетпеді. Қоңырау шалыңыз.',sosFrom:'{who} көмек сұрап тұр!',coming:'Көрдім, келе жатырмын',cloudContact:'Осы телефонда және аккаунтыңызда сақталады.'},
+ru:{heardAdd:'Добавить',sAcc:'Аккаунт',accNew:'Создать аккаунт',accIn:'Войти',accNo:'Без аккаунта',accInfo:'С аккаунтом настройки и ваши фразы сохраняются, и их можно открыть с другого телефона. А ещё можно переписываться с близким человеком прямо в приложении.',accUpS:'Запомните их: с этим email и паролем вы войдёте с любого телефона.',accInS:'Ваши настройки и фразы загрузятся на этот телефон.',email:'Email',pass:'Пароль',passHint:'Не меньше 8 символов',passShow:'Показать пароль',passHide:'Скрыть пароль',forgot:'Забыли пароль?',resetT:'Восстановить пароль',resetS:'Напишите email. Мы отправим ссылку, по которой можно задать новый пароль.',resetGo:'Отправить письмо',resetOk:'Если такой аккаунт есть, письмо отправлено. Проверьте и папку «Спам».',haveAcc:'У меня есть аккаунт',noAcc:'У меня нет аккаунта',
+ privacy:'В аккаунте хранятся имя, настройки, номер близкого, ваши фразы и подсказки при письме. Сообщения, отправленные близкому, тоже хранятся на сервере. Аккаунт можно удалить в любой момент.',wait:'Подождите…',
+ e_mail:'Проверьте, правильно ли написан email.',e_pass:'В пароле должно быть не меньше 8 символов.',e_used:'Такой email уже зарегистрирован. Нажмите «У меня есть аккаунт».',e_wrong:'Неверный email или пароль.',e_net:'Нет интернета. Проверьте связь и попробуйте ещё раз.',e_many:'Слишком много попыток. Попробуйте чуть позже.',e_any:'Не получилось. Попробуйте ещё раз.',e_code:'Код неверный или устарел. Попросите новый.',e_own:'Это ваш собственный код. Передайте его близкому человеку.',e_num:'Номер неполный. Например: +7 701 123 45 67',
+ r0:'Как вы будете пользоваться?',r0s:'От этого зависят экраны приложения.',rUser:'Я говорю через приложение',rUsers:'Фразы, клавиатура, SOS',rHelp:'Я помогаю близкому',rHelps:'Получаю сообщения и SOS',o4a:'Данные сохраняются в вашем аккаунте.',
+ cq:'Введите код',cqs:'Код есть в приложении того, кто говорит через HeadWay: Настройки, «Связь с близким».',codePh:'Например: ABCD-EFGH',connect:'Подключиться',
+ saved2:'Всё сохранено в аккаунте',saving:'Сохраняю…',offl:'Нет интернета. Сохранится, когда появится связь.',saveErr:'Не сохранилось в аккаунте. Данные остались на этом телефоне.',outQ:'Выйти из аккаунта?',outS:'Данные исчезнут с этого телефона, но останутся в аккаунте.',outNo:'Нет интернета, и последние изменения ещё не в аккаунте. Выйдите, когда появится связь.',delAcc:'Удалить аккаунт',delQ:'Удалить аккаунт?',delS:'Настройки, фразы и сообщения исчезнут навсегда. Чтобы подтвердить, введите пароль.',delDone:'Аккаунт удалён',cancel:'Отмена',
+ sLink:'Связь с близким',linkInfo:'Близкий открывает HeadWay на своём телефоне, создаёт аккаунт и вводит этот код. После этого сообщения и SOS приходят ему в HeadWay.',mkCode:'Получить код',codeOnce:'Код для одного человека, действует 24 часа.',linked:'На связи',unlink:'Отключить',unlinkQ:'Отключить: {who}?',unlinkS:'Вы больше не сможете писать друг другу. Чтобы подключиться снова, понадобится новый код.',nowLinked:'Теперь на связи: {who}',noLink:'Пока никто не подключён',helperInfo:'Сообщения и SOS видны, только пока HeadWay открыт на этом телефоне. Договоритесь, что в срочном случае вам будут звонить.',
+ stWait:'Уйдёт, когда появится интернет',stOk:'Отправлено: {who}',stErr:'Не отправлено',writeTo:'Напишите сообщение',hEmpty:'Здесь появятся сообщения.',
+ callA:'Позвонить',callQ:'Позвонить: {who}?',callY:'Позвонить',callWeb:'Откроется набор номера, звонок нужно будет начать там.',callApp:'Звонок начнётся сразу, с громкой связью.',callFail:'Позвонить напрямую не удалось. Открылся набор номера, нажмите вызов там.',
+ sosHw:'SOS включает громкую сирену и отправляет сообщение в HeadWay: {who}. Оно видно, только когда приложение там открыто, поэтому ещё и позвоните.',sosTo:'Сообщение отправлено: {who}',sosNo:'Сообщение ещё не ушло. Позвоните.',sosFrom:'{who} просит о помощи!',coming:'Вижу, иду',cloudContact:'Хранится на этом телефоне и в вашем аккаунте.'},
+en:{heardAdd:'Add',sAcc:'Account',accNew:'Create account',accIn:'Sign in',accNo:'No account',accInfo:'With an account your settings and phrases are saved and open on any phone. You can also exchange messages with someone close inside the app.',accUpS:'Remember them: this email and password let you sign in on any phone.',accInS:'Your settings and phrases will load on this phone.',email:'Email',pass:'Password',passHint:'At least 8 characters',passShow:'Show password',passHide:'Hide password',forgot:'Forgot password?',resetT:'Reset password',resetS:'Enter your email. We will send a link to set a new password.',resetGo:'Send email',resetOk:'If this account exists, the email is on its way. Check the spam folder too.',haveAcc:'I have an account',noAcc:'I have no account',
+ privacy:'The account keeps your name, settings, your contact’s number, your phrases and typing suggestions. Messages sent to someone close are also kept on the server. You can delete the account at any time.',wait:'Please wait…',
+ e_mail:'Check that the email is written correctly.',e_pass:'The password needs at least 8 characters.',e_used:'This email is already registered. Press “I have an account”.',e_wrong:'Wrong email or password.',e_net:'No internet. Check the connection and try again.',e_many:'Too many attempts. Try again a little later.',e_any:'That did not work. Please try again.',e_code:'The code is wrong or too old. Ask for a new one.',e_own:'This is your own code. Give it to someone close.',e_num:'The number is too short. Example: +7 701 123 45 67',
+ r0:'How will you use the app?',r0s:'The screens depend on this.',rUser:'I speak through the app',rUsers:'Phrases, keyboard, SOS',rHelp:'I help someone close',rHelps:'I get messages and SOS',o4a:'Your data is saved in your account.',
+ cq:'Enter the code',cqs:'It is in the app of the person who speaks through HeadWay: Settings, “Connection”.',codePh:'Example: ABCD-EFGH',connect:'Connect',
+ saved2:'Everything is saved in your account',saving:'Saving…',offl:'No internet. It will be saved when you are back online.',saveErr:'Not saved to the account. The data is still on this phone.',outQ:'Sign out?',outS:'Your data leaves this phone but stays in your account.',outNo:'No internet, and your latest changes are not in the account yet. Sign out when you are online.',delAcc:'Delete account',delQ:'Delete the account?',delS:'Settings, phrases and messages will be gone for good. Enter your password to confirm.',delDone:'Account deleted',cancel:'Cancel',
+ sLink:'Connection',linkInfo:'Someone close opens HeadWay on their phone, creates an account and enters this code. After that your messages and SOS reach them in HeadWay.',mkCode:'Get a code',codeOnce:'The code is for one person and works for 24 hours.',linked:'Connected',unlink:'Disconnect',unlinkQ:'Disconnect {who}?',unlinkS:'You will no longer be able to write to each other. Connecting again needs a new code.',nowLinked:'Now connected: {who}',noLink:'Nobody is connected yet',helperInfo:'Messages and SOS show only while HeadWay is open on this phone. Agree that you will get a phone call when it is urgent.',
+ stWait:'Will be sent when you are online',stOk:'Sent: {who}',stErr:'Not sent',writeTo:'Write a message',hEmpty:'Messages will show here.',
+ callA:'Call',callQ:'Call {who}?',callY:'Call',callWeb:'The phone’s dialler opens, and you start the call there.',callApp:'The call starts at once, on speakerphone.',callFail:'A direct call was not possible. The dialler is open, press call there.',
+ sosHw:'SOS starts a loud siren and sends a message to HeadWay: {who}. It shows only while the app is open there, so call as well.',sosTo:'Message sent: {who}',sosNo:'The message has not gone out yet. Please call.',sosFrom:'{who} needs help!',coming:'I see it, on my way',cloudContact:'Kept on this phone and in your account.'}};
+for(const l in TA)Object.assign(T[l],TA[l]);
 const ICON={send:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/>',check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
 heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
 help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -479,8 +550,10 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]||IC
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('hw2.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('hw2.'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({uname:'',src:'claude',lang:'kk',dwell:1200,rate:1,k:1,cname:'',cphone:'',msgr:'wa',fwd:false},store.get('s',{}));
-const save=()=>store.set('s',S);
+const DEF={uname:'',role:'user',src:'claude',lang:'kk',dwell:1200,rate:1,k:1,cname:'',cphone:'',msgr:'wa',fwd:false};
+const S=Object.assign({},DEF,store.get('s',{}));
+const save=()=>{store.set('s',S);touch('s')};
+const keepMine=()=>{store.set('mine',mine);touch('mine')};
 let mine=store.get('mine',[]),hist=store.get('hist',{}),cat=store.get('cat','basic');
 const t=k=>T[S.lang][k];
 
@@ -511,7 +584,7 @@ function tts(text){
 }
 let last=null;
 function say(item){ // item: {id?,text}
-  last=item;stopLocal();show(item.text);if(item.log!==false){addMsg(true,item.text);if(S.fwd)fwOpen(item.text)}spoken.push(item.text);if(spoken.length>10)spoken.shift();const my=++sayId;
+  last=item;stopLocal();show(item.text);if(item.log!==false){const m=addMsg(true,item.text);if(item.kind)sosMsg=linked()?deliver(m,item.kind):null;else if(S.fwd){if(way()==='hw')deliver(m);else fwOpen(item.text)}}spoken.push(item.text);if(spoken.length>10)spoken.shift();const my=++sayId;
   if(CT&&S.src==='claude'){CT.speak(item.text,{language:S.lang,rate:S.rate}).catch(e=>{const c=e&&e.code;if(my===sayId&&!['viewer_stopped','stopped','interrupted','replaced'].includes(c))local(item)});return}
   local(item);
 }
@@ -532,7 +605,7 @@ if(synth){voiceStatus();synth.onvoiceschanged=voiceStatus}
 /* ---------- nav ---------- */
 const VIEWS=[['phrases','msg'],['write','kb'],['help','siren'],['settings','sliders']];
 function route(){
-  const v=VIEWS.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'phrases';
+  const v=VIEWS.some(x=>x[0]===location.hash.slice(1))&&!(helper()&&location.hash==='#write')?location.hash.slice(1):'phrases';
   $$('.view').forEach(s=>{s.classList.toggle('on',s.id==='v-'+v);s.scrollTop=0});pageInfo();scrollTo(0,0);document.body.classList.toggle('chatmode',v==='phrases');if(v==='phrases')renderChat();
   $$('[data-go]').forEach(b=>b.dataset.go===v&&b.classList.contains('nav')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
@@ -540,9 +613,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 addEventListener('hashchange',route);
 const E2E=+((navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||0)>=140;
 function sysBars(){const SB=CAP&&CAP.Plugins&&CAP.Plugins.SystemBars;if(!SB)return;
-  const overlay=!$('#gate').hidden||!$('#onb').hidden||!$('#tst').hidden,dark=!$('#alarm').hidden&&$('#alarm').classList.contains('on')||!overlay&&location.hash==='#help';
+  const overlay=!$('#gate').hidden||!$('#onb').hidden||!$('#auth').hidden||!$('#tst').hidden,dark=!$('#alarm').hidden&&$('#alarm').classList.contains('on')||!overlay&&location.hash==='#help';
   try{SB.setStyle({style:E2E?(dark?'DARK':'LIGHT'):'DEFAULT',bar:'StatusBar'}).catch(()=>{});SB.setStyle({style:E2E?'LIGHT':'DEFAULT',bar:'NavigationBar'}).catch(()=>{})}catch(e){}}
-if(CAP){const mo=new MutationObserver(sysBars);['#gate','#onb','#tst','#alarm'].forEach(q=>mo.observe($(q),{attributes:true,attributeFilter:['hidden','class']}));addEventListener('hashchange',sysBars);mo.observe(document.body,{attributes:true,attributeFilter:['class']});sysBars()}
+if(CAP){const mo=new MutationObserver(sysBars);['#gate','#onb','#auth','#tst','#alarm'].forEach(q=>mo.observe($(q),{attributes:true,attributeFilter:['hidden','class']}));addEventListener('hashchange',sysBars);mo.observe(document.body,{attributes:true,attributeFilter:['class']});sysBars()}
 
 /* ---------- phrases ---------- */
 const NUMKK=['нөл','бір','екі','үш','төрт','бес','алты','жеті','сегіз','тоғыз','он'];
@@ -567,32 +640,43 @@ function renderPhrases(){
   else if(c)body=c.p.map(p=>card(`data-p="${p.id}"`,ic(p.i),p[S.lang])).join('');
   else body=mine.length?mine.map((m,i)=>card(`data-m="${i}"`,ic('bookmark'),m)).join(''):`<div class="pc empty">${esc(t('empty'))}</div>`;
   $('#tiles').innerHTML=body;$('#tiles').scrollTop=0;pageInfo();
-  const who=S.cname||t('contact');$('#cwho').textContent=t('hi')+(S.uname?', '+S.uname:'')+'';$('#cav').textContent=(S.uname||who).trim()[0]||'?';
-  $('#cstat').textContent=S.fwd&&S.cphone?who+' · '+(MSGR[S.msgr]||'WhatsApp'):t('with')+' '+who+(AI?' · '+t('aiOn'):'');
-  $('#fwd').innerHTML=ic('send');$('#fwd').setAttribute('aria-label',t('fwdA'));$('#fwd').setAttribute('aria-pressed',String(!!(S.fwd&&S.cphone)));
-  $('#heard2').placeholder=t('theirPh');$('#send2').innerHTML=`<span>${esc(t('sendT'))}</span>`;
+  const who=S.cname||t('contact');$('#cwho').textContent=helper()?peer()||t('noLink'):t('hi')+(S.uname?', '+S.uname:'');$('#cav').textContent=(S.uname||who).trim()[0]||'?';
+  chatStat();
+  $('#fwd').innerHTML=ic('send');$('#fwd').setAttribute('aria-label',t('fwdA'));$('#fwd').setAttribute('aria-pressed',String(!!(S.fwd&&canSend())));$('#callb').innerHTML=ic('phone');$('#callb').setAttribute('aria-label',t('callA'));
+  $('#heard2').placeholder=t(helper()?'writeTo':'theirPh');$('#send2').innerHTML=`<span>${esc(t(helper()?'sendT':'heardAdd'))}</span>`;
   $('#chatclr').innerHTML=ic('trash');$('#chatclr').setAttribute('aria-label',t('clearChat'));
   $('#mic2').hidden=!DI;if(!$('#mic2').classList.contains('on'))$('#mic2').innerHTML=ic('msg');
   renderChat();
 }
 let chat=store.get('chat',[]);
-const MSGR={wa:'WhatsApp',tg:'Telegram',sms:'SMS'};
-function fwUrl(text){let d=String(S.cphone||'').replace(/\D/g,'');if(d.length<10)return '';if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;const q=encodeURIComponent(text);
-  return S.msgr==='tg'?`https://t.me/+${d}?text=${q}`:S.msgr==='sms'?`sms:+${d}?body=${q}`:`https://wa.me/${d}?text=${q}`}
+const helper=()=>!!me&&S.role==='helper',canSend=()=>way()==='hw'||!!phone(S.cphone);
+function chatStat(){const w=way(),who=w==='hw'?peer():S.cname||t('contact');$('#cstat').textContent=helper()?'HeadWay':S.fwd&&canSend()?who+' · '+MSGR[w]:t('with')+' '+(S.cname||peer()||t('contact'))+(AI?' · '+t('aiOn'):'')}
+const MSGR={hw:'HeadWay',wa:'WhatsApp',tg:'Telegram',sms:'SMS'};
+/* one form for every use of the number: 8 701… and 701… become +7 701… */
+function phone(v){v=String(v||'').trim();let d=v.replace(/\D/g,'');if(d.length<10||d.length>15)return '';if(v[0]!=='+'){if(d.length===11&&d[0]==='8')d='7'+d.slice(1);else if(d.length===10)d='7'+d}return '+'+d}
+function fwUrl(text){const d=phone(S.cphone).slice(1);if(!d)return '';const q=encodeURIComponent(text);
+  return way()==='tg'?`https://t.me/+${d}?text=${q}`:way()==='sms'?`sms:+${d}?body=${q}`:`https://wa.me/${d}?text=${q}`}
 function fwOpen(text){const u=fwUrl(text);if(!u)return;try{if(u.startsWith('sms:'))location.href=u;else window.open(u,'_blank','noopener')}catch(e){}}
 function renderChat(){
   const el=$('#msgs');if(!el)return;let lastMe=-1;chat.forEach((m,i)=>{if(m.me)lastMe=i});
-  el.innerHTML=chat.length?chat.map((m,i)=>m.me?`<button class="b me${i===lastMe?' last':''}" data-rp="${i}" data-d>${esc(m.text)}</button>`+(S.fwd&&i===lastMe&&fwUrl(m.text)?`<a class="fwl" href="${esc(fwUrl(m.text))}" target="_blank" rel="noopener" data-d>${ic('send')}<span>${esc(t('fwdSend'))} · ${esc(MSGR[S.msgr]||'WhatsApp')}</span></a>`:''):`<div class="b">${esc(m.text)}</div>`).join(''):`<div class="hint">${esc(t('chatHint'))}</div>`;
+  const h=document.body.classList.contains('helper');
+  const under=(m,i)=>{const w=way();
+    if(m.st==='wait'||m.st==='ok')return i===lastMe||m.st==='wait'?`<div class="sent">${esc(m.st==='ok'?t('stOk').replace('{who}',peer()||t('contact')):t('stWait'))}</div>`:'';
+    if(m.st==='err')return `<div class="sent bad">${esc(t('stErr'))}</div>`+(linked()?`<button class="fwl" data-sn="${i}" data-d>${ic('send')}<span>${esc(t('fwdSend'))}</span></button>`:'');
+    if(i!==lastMe||h&&!linked())return '';
+    if(w==='hw')return `<button class="fwl" data-sn="${i}" data-d>${ic('send')}<span>${esc(t('fwdSend'))}: ${esc(peer())}</span></button>`;
+    const u=fwUrl(m.text);return u?`<a class="fwl" href="${esc(u)}" target="_blank" rel="noopener" data-d>${ic('send')}<span>${esc(t('fwdSend'))} · ${esc(MSGR[w])}</span></a>`:''};
+  el.innerHTML=chat.length?chat.map((m,i)=>m.me?`<button class="b me${i===lastMe&&!h?' last':''}" data-rp="${i}" data-d>${esc(m.text)}</button>`+under(m,i):m.mid?`<button class="b${m.kind==='sos'?' sos':''}" data-rp="${i}" data-d><small>${esc(m.who||t('contact'))}</small>${esc(m.text)}</button>`:`<div class="b">${esc(m.text)}</div>`).join(''):`<div class="hint">${esc(t(h?'hEmpty':'chatHint'))}</div>`;
   el.scrollTop=el.scrollHeight;
 }
-function addMsg(me,text){chat.push({me,text});if(chat.length>80)chat.shift();store.set('chat',chat);renderChat()}
+function addMsg(me,text){const m={me,text};chat.push(m);if(chat.length>80)chat.shift();store.set('chat',chat);renderChat();return m}
 /* Page buttons: a head mouse has no wheel and cannot swipe, so everything that scrolls also has big up / down buttons. */
 $('#pgu').innerHTML=$('#scu').innerHTML=ic('up');$('#pgd').innerHTML=$('#scd').innerHTML=ic('down');
 function pageInfo(){const el=$('#tiles'),h=el.clientHeight,more=el.scrollHeight>h+4,n=Math.ceil((el.scrollHeight-4)/h)||1;$('#pager').hidden=!more;if(!more)return;
   const end=el.scrollTop+h>=el.scrollHeight-4;$('#pgn').textContent=(end?n:Math.min(n,Math.floor((el.scrollTop+4)/h)+1))+' / '+n;$('#pgu').disabled=el.scrollTop<4;$('#pgd').disabled=end}
 const pageBy=(el,d)=>{const h=el.clientHeight,step=el.id==='tiles'?h:h*.8;el.scrollTop=el.id==='tiles'?(Math.round(el.scrollTop/h)+d)*h:el.scrollTop+d*step};
 $('#tiles').addEventListener('scroll',pageInfo);$('#pgu').onclick=()=>pageBy($('#tiles'),-1);$('#pgd').onclick=()=>pageBy($('#tiles'),1);
-const scroller=()=>!$('#alarm').classList.contains('on')&&[...(!$('#tst').hidden?['#tbody']:!$('#onb').hidden?['#obody']:!$('#gate').hidden?['#gate']:['#v-settings.on','#v-help.on','#msgs'])].map($).find(el=>el&&el.offsetParent!==null&&el.scrollHeight>el.clientHeight+4&&!(el.id==='msgs'));
+const scroller=()=>!$('#alarm').classList.contains('on')&&[...(!$('#tst').hidden?['#tbody']:!$('#auth').hidden?['#abody']:!$('#onb').hidden?['#obody']:!$('#gate').hidden?['#gate']:['#v-settings.on','#v-help.on','#msgs'])].map($).find(el=>el&&el.offsetParent!==null&&el.scrollHeight>el.clientHeight+4&&!(el.id==='msgs'));
 function upDown(){const el=scroller();$('#updn').classList.toggle('can',!!el);document.body.classList.toggle('updn-on',!!el&&document.body.classList.contains('ptr'));if(!el)return;$('#updn').style.bottom=innerHeight-el.getBoundingClientRect().bottom+(el.id==='v-settings'&&innerWidth<900?88:14)+'px';$('#scu').disabled=el.scrollTop<4;$('#scd').disabled=el.scrollTop+el.clientHeight>=el.scrollHeight-4}
 $('#scu').onclick=()=>{const el=scroller();if(el)pageBy(el,-1)};$('#scd').onclick=()=>{const el=scroller();if(el)pageBy(el,1)};
 document.addEventListener('scroll',upDown,true);addEventListener('resize',()=>{pageInfo();upDown();if(kbSplit()!==kbS)renderKb()});
@@ -636,7 +720,7 @@ function seed(){if(SEED&&SEEDL===S.lang)return SEED;SEEDL=S.lang;SEED={};
   const add=x=>{const w=tok(x);for(let i=0;i<w.length-1;i++){const a=w[i],b=w[i+1];(SEED[a]=SEED[a]||{})[b]=(SEED[a][b]||0)+1}};
   allP().forEach(p=>p[S.lang]&&add(p[S.lang]));(BIG[S.lang]||'').split('|').forEach(add);return SEED}
 function nextFor(prev){const m={},sd=seed()[prev]||{},l=BI[S.lang+':'+prev]||{};for(const k in sd)m[k]=(m[k]||0)+sd[k];for(const k in l)m[k]=(m[k]||0)+l[k]*3;return Object.keys(m).sort((a,b)=>m[b]-m[a])}
-function learn(v){const w=tok(v);for(let i=0;i<w.length-1;i++){const k=S.lang+':'+w[i];(BI[k]=BI[k]||{})[w[i+1]]=(BI[k][w[i+1]]||0)+1}store.set('bi',BI)}
+function learn(v){const w=tok(v);for(let i=0;i<w.length-1;i++){const k=S.lang+':'+w[i];(BI[k]=BI[k]||{})[w[i+1]]=(BI[k][w[i+1]]||0)+1}store.set('bi',BI);touch('bi')}
 function renderSug(){
   const v=txt.value,w=lastWord(),ws=tok(v),prev=w?ws[ws.length-2]:ws[ws.length-1];let c=[];
   if(w){const sd=seed(),voc=[...Object.keys(hist).sort((a,b)=>hist[b]-hist[a]),...(prev?nextFor(prev):[]),...WORDS[S.lang].split(' '),...(MORE[S.lang]||'').split(' '),...Object.keys(sd),...Object.values(sd).flatMap(Object.keys)];
@@ -656,7 +740,149 @@ $('#bs').onclick=()=>{txt.value=txt.value.slice(0,-1);renderSug();store.set('dra
 $('#clr').onclick=()=>{txt.value='';renderSug();store.set('draft','')};
 $('#speak').onclick=()=>{const v=txt.value.trim();if(!v)return;say({text:v});
   v.toLowerCase().split(/[^a-zа-яёәіңғүұқөһ]+/i).filter(w=>w.length>2).forEach(w=>hist[w]=(hist[w]||0)+1);store.set('hist',hist);learn(v)};
-$('#save').onclick=()=>{const v=txt.value.trim();if(!v)return;if(!mine.includes(v)){mine.push(v);store.set('mine',mine)}renderPhrases();renderMine();toast(t('saved'))};
+$('#save').onclick=()=>{const v=txt.value.trim();if(!v)return;if(!mine.includes(v)){mine.push(v);keepMine()}renderPhrases();renderMine();toast(t('saved'))};
+
+/* ---------- questions with two big answers ---------- */
+let askEnd=null;
+function ask(q,p,yes,no){$('#askq').textContent=q;$('#askp').textContent=p;$('#asky').textContent=yes;$('#askn').textContent=no||t('cancel');cancelDwell();$('#ask').classList.add('on');$('#askn').focus({preventScroll:true});
+  return new Promise(r=>{askEnd=v=>{$('#ask').classList.remove('on');cancelDwell();askEnd=null;r(v)}})}
+$('#asky').onclick=()=>askEnd&&askEnd(true);$('#askn').onclick=()=>askEnd&&askEnd(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&askEnd)askEnd(false)});
+
+/* ---------- phone call ---------- */
+const CALL=CAP&&CAP.Plugins&&CAP.Plugins.Call||null; /* Android app: plugins/call */
+async function callUp(){
+  const n=phone(S.cphone);if(!n){toast(t('noContact')+'. '+t('addIt'));location.hash='settings';return}
+  if(!await ask(t('callQ').replace('{who}',S.cname||t('contact')),n+'. '+t(CALL?'callApp':'callWeb'),t('callY')))return;
+  if($('#alarm').classList.contains('on')){$('#stop').onclick()}else stopAll();
+  if(CALL)try{await CALL.dial({number:n});return}catch(e){toast(t('callFail'))}
+  location.href='tel:'+n;
+}
+$('#callb').onclick=callUp;
+document.addEventListener('click',e=>{if(e.target.closest('[data-call]')){e.preventDefault();callUp()}});
+
+/* ---------- account and saved data ----------
+   Everything works from this device first. With an account, the keys below are also copied to the cloud:
+   a changed key is marked dirty, sent a moment later, and only then may a newer copy from the cloud replace it. */
+const KEYS=['s','mine','hist','bi'];
+let C=null,me=null,room=null,unRoom=null,unMsg=null,unData=null,applying=false,pushT=0,saved=true,saveBad=false,myCode='',newUser=false;
+let dirty=store.get('dirty',{}),lastAt=store.get('lastAt',0);
+const cloudReady=()=>C?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='cloud.js';s.onload=()=>{try{window.HWCloud.init(CLOUD);C=window.HWCloud;C.setLang(S.lang);C.onUser(onUser);ok()}catch(e){no(e)}};s.onerror=()=>{s.remove();no({code:'network'})};document.head.append(s)});
+function touch(k){if(!me||applying||!KEYS.includes(k))return;dirty[k]=1;store.set('dirty',dirty);clearTimeout(pushT);pushT=setTimeout(flush,1200);accState()}
+function flush(){clearTimeout(pushT);pushT=0;const ks=Object.keys(dirty);if(!me||!ks.length)return;
+  const p={};ks.forEach(k=>p[k]=JSON.stringify(store.get(k,null)));dirty={};store.set('dirty',dirty);saved=false;
+  C.push(p).then(()=>{saveBad=false;accState()}).catch(()=>{ks.forEach(k=>dirty[k]=1);store.set('dirty',dirty);saveBad=true;accState()});
+  if(room&&S.uname&&p.s&&room.names[me.uid]!==S.uname)C.rename(room.id,S.uname).catch(()=>{});accState()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+function fromCloud(d){let ch=false;applying=true;
+  for(const k of KEYS){if(!d||typeof d[k]!=='string'||dirty[k]||d[k]===JSON.stringify(store.get(k,null)))continue;
+    let v;try{v=JSON.parse(d[k])}catch(e){continue}if(!v||typeof v!=='object')continue;ch=true;store.set(k,v);
+    if(k==='s')Object.assign(S,v);else if(k==='mine')mine=v;else if(k==='hist')hist=v;else{for(const x in BI)delete BI[x];Object.assign(BI,v)}}
+  if(ch){for(const [q,k] of [['#cname','cname'],['#cphone','cphone']])if(document.activeElement!==$(q))$(q).value=S[k];apply();all()}
+  applying=false}
+async function onUser(u){
+  if(!u){const was=me;me=null;room=null;if(was)all();return}
+  if(store.get('uid','')&&store.get('uid','')!==u.uid)wipeLocal(true);
+  const back=store.get('uid','')===u.uid;let d=null,known=false;
+  for(let i=0;i<3&&!known;i++)try{d=await C.load();known=true}catch(e){if(back)break}
+  /* first sign-in here, but the saved data did not come: stop, or empty settings would replace it */
+  if(!known&&!back){await C.drop().catch(()=>{});if(signedCb){const f=signedCb;signedCb=null;f(false)}return}
+  me=u;store.set('uid',u.uid);
+  if(d&&d.s){const own=back?[]:mine;fromCloud(d);const add=own.filter(x=>!mine.includes(x));if(add.length){mine=mine.concat(add);store.set('mine',mine)}}
+  else if(!back)KEYS.forEach(k=>touch(k));
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(unData)unData();unData=C.watch((d,st)=>{saved=st.saved;if(!st.local)fromCloud(d);accState()});
+  if(unRoom)unRoom();unRoom=C.onRooms(onRooms);
+  flush();all();if(signedCb){const f=signedCb;signedCb=null;f(true)}
+}
+let signedCb=null;
+/* removes everything personal from this device, keeps the language and the results of measurements */
+function wipeLocal(keep){for(const k of [...KEYS,'chat','cat','draft','dirty','lastAt','uid'])try{localStorage.removeItem('hw2.'+k)}catch(e){}
+  if(!keep)return;const l=S.lang;for(const k in S)delete S[k];Object.assign(S,DEF,{lang:l});mine=[];hist={};chat=[];dirty={};lastAt=0;txt.value='';for(const x in BI)delete BI[x]}
+function leaveDevice(note){const l=S.lang;wipeLocal();store.set('s',{...DEF,lang:l});if(note)store.set('note',note);location.hash='';location.reload()}
+function accState(){const el=$('#accst');if(!el)return;const w=Object.keys(dirty).length||!saved;el.textContent=t(saveBad?'saveErr':!w?'saved2':navigator.onLine?'saving':'offl');el.classList.toggle('ok',!w&&!saveBad)}
+addEventListener('online',()=>{accState();flush()});addEventListener('offline',accState);
+function renderAcc(){
+  document.body.classList.toggle('helper',!!me&&S.role==='helper');
+  $('#gAcc').hidden=!CLOUD;$('#gLink').hidden=!me;$('#cinfo').textContent=t(me?'cloudContact':'contactInfo');$('#logout').hidden=!!CLOUD;
+  const bt=(a,l,c='tb')=>`<button class="${c}" data-ac="${a}" data-d>${esc(l)}</button>`;
+  $('#acc').innerHTML=me?`<b class="mail">${esc(me.email)}</b><span class="tag" id="accst" role="status"></span>${bt('out',t('logout'))}${bt('del',t('delAcc'),'lnk')}`
+    :`<p>${esc(t('accInfo'))}</p>${bt('up',t('accNew'),'tb pri')}${bt('in',t('accIn'))}`;accState();
+  if(!me)return;const others=room?room.members.filter(x=>x!==me.uid):[],h=S.role==='helper';
+  $('#link').innerHTML=(others.length?others.map(x=>h&&x!==room.id?'':`<div class="mrow"><span>${esc(room.names[x]||t('contact'))}<small class="tag ok">${esc(t('linked'))}</small></span><button data-un="${esc(x)}" data-d>${esc(t('unlink'))}</button></div>`).join(''):`<p>${esc(t('noLink'))}</p>`)
+    +(h?`<p>${esc(t('helperInfo'))}</p>`+(others.length?'':bt('join',t('cq'),'tb pri')):`<p>${esc(t('linkInfo'))}</p>`+(myCode?`<p class="code">${myCode.slice(0,4)}-${myCode.slice(4)}</p><p>${esc(t('codeOnce'))}</p>`:bt('code',t('mkCode'),'tb pri')))
+    +(others.length?'':`<p>${esc(t('r0'))}</p><div class="seg"><button data-role="user" data-d aria-pressed="${!h}">${esc(t('rUser'))}</button><button data-role="helper" data-d aria-pressed="${h}">${esc(t('rHelp'))}</button></div>`);
+}
+$('#v-settings').addEventListener('click',async e=>{
+  const a=e.target.closest('[data-ac]'),u=e.target.closest('[data-un]'),r=e.target.closest('[data-role]');
+  if(r){S.role=r.dataset.role;save();all();return}
+  if(u){const x=u.dataset.un,h=S.role==='helper';if(!room||!await ask(t('unlinkQ').replace('{who}',room.names[x]||''),t('unlinkS'),t('unlink')))return;
+    try{await(h?C.leave(room.id):C.remove(room.id,x))}catch(e){toast(errText(e))}return}
+  if(!a)return;const k=a.dataset.ac;
+  if(k==='up'||k==='in'||k==='del'||k==='join')auth(k);
+  else if(k==='code'){a.disabled=true;a.textContent=t('wait');try{if(!navigator.onLine)throw{code:'network'};myCode=await C.makeCode(S.uname||t('contact'))}catch(e){toast(errText(e))}renderAcc()}
+  else if(k==='out')signOut()});
+async function signOut(){if(!await ask(t('outQ'),t('outS'),t('logout')))return;flush();
+  try{await C.signOut();leaveDevice()}catch(e){toast(t('outNo'))}}
+const errText=e=>{const c=String(e&&e.code||'');return t(/invalid-email|missing-email/.test(c)?'e_mail':/weak-password|missing-password/.test(c)?'e_pass':/email-already/.test(c)?'e_used':/wrong-password|user-not-found|invalid-credential|user-mismatch/.test(c)?'e_wrong':/network|offline|unavailable/.test(c)?'e_net':/too-many|resource-exhausted/.test(c)?'e_many':c==='bad-code'?'e_code':c==='own-code'?'e_own':/permission-denied|not-found/.test(c)&&aMode==='join'?'e_code':'e_any')};
+
+/* one form for: new account, sign in, new password, delete account, code */
+let aMode='',aBack=false;
+const AM={up:['accNew','accUpS','accNew','haveAcc'],in:['accIn','accInS','accIn','noAcc'],reset:['resetT','resetS','resetGo',''],del:['delQ','delS','delAcc',''],join:['cq','cqs','connect','skip']};
+function auth(m){const mail=$('#a_m')?$('#a_m').value:'';if($('#auth').hidden)aBack=!$('#gate').hidden;aMode=m;const [h,p,go,alt]=AM[m];$('#gate').hidden=true;$('#auth').hidden=false;cancelDwell();
+  const P=`<label>${esc(t('pass'))}<input id="a_p" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" ${m==='up'?`placeholder="${esc(t('passHint'))}"`:''}></label><button class="lnk" type="button" id="a_s" data-d>${esc(t('passShow'))}</button>`,
+    M=`<label>${esc(t('email'))}<input id="a_m" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(mail)}"></label>`;
+  $('#abody').innerHTML=`<h2>${esc(t(h))}</h2><p>${esc(t(p))}</p>`+(m==='join'?`<input id="a_c" type="text" aria-label="${esc(t('cq'))}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(t('codePh'))}">`:m==='del'?P:m==='reset'?M:M+P)
+    +`<div class="err" id="a_e" role="alert"></div>`+(m==='in'?`<button class="lnk" type="button" id="a_f" data-d>${esc(t('forgot'))}</button>`:'')+(m==='up'?`<p>${esc(t('privacy'))}</p>`:'');
+  $('#ax').innerHTML=ic('arrow');$('#ax').setAttribute('aria-label',t('tBack'));$('#ago').textContent=t(go);$('#ago').disabled=false;$('#ago').classList.toggle('warn',m==='del');$('#aalt').hidden=!alt;if(alt)$('#aalt').textContent=t(alt);
+  $('#abody input').focus()}
+function authClose(){$('#auth').hidden=true;$('#abody').innerHTML='';cancelDwell()}
+$('#ax').onclick=()=>{if(aMode==='reset'){auth('in');return}authClose();if(aBack&&!me)$('#gate').hidden=false};
+$('#aalt').onclick=()=>{if(aMode==='join')authClose();else auth(aMode==='up'?'in':'up')};
+$('#abody').addEventListener('click',e=>{if(e.target.id==='a_s'){const i=$('#a_p'),v=i.type==='password';i.type=v?'text':'password';e.target.textContent=t(v?'passHide':'passShow')}else if(e.target.id==='a_f')auth('reset')});
+$('#auth').onsubmit=async e=>{e.preventDefault();const m=aMode,go=$('#ago');if(go.disabled)return;const er=x=>{$('#a_e').textContent=x};er('');
+  const mail=$('#a_m')?$('#a_m').value.trim():'',pw=$('#a_p')?$('#a_p').value:'';
+  if($('#a_m')&&!/^\S+@\S+\.\S+$/.test(mail)){er(t('e_mail'));$('#a_m').focus();return}
+  if(m==='up'&&pw.length<8||$('#a_p')&&!pw){er(t('e_pass'));$('#a_p').focus();return}
+  go.disabled=true;const lab=go.textContent;go.textContent=t('wait');
+  try{await cloudReady();
+    if(m==='reset'){C.setLang(S.lang);await C.reset(mail).catch(x=>{if(!/user-not-found/.test(x.code))throw x});toast(t('resetOk'));auth('in');$('#a_m').value=mail;return}
+    if(m==='del'){await C.deleteAccount(pw);leaveDevice('delDone');return}
+    if(m==='join'){await C.join($('#a_c').value,S.uname||t('contact'));authClose();location.hash='phrases';return}
+    const done=new Promise(r=>signedCb=r);await(m==='up'?C.signUp(mail,pw):C.signIn(mail,pw));if(!await done)throw{code:'network'};
+    authClose();if(!S.uname)startOnb()
+  }catch(x){signedCb=null;if($('#a_e'))er(errText(x))}
+  finally{if(aMode===m&&!$('#auth').hidden){go.disabled=false;go.textContent=lab}}};
+
+/* ---------- close people and messages ---------- */
+const linked=()=>!!(me&&room&&room.members.length>1);
+const peer=()=>!linked()?'':S.role==='helper'?room.names[room.id]||t('contact'):room.members.filter(x=>x!==me.uid).map(x=>room.names[x]||t('contact')).join(', ');
+const way=()=>linked()&&(S.msgr==='hw'||S.role==='helper')?'hw':S.msgr==='hw'?'wa':S.msgr;
+function onRooms(rs){
+  const r=rs.find(x=>S.role==='helper'?x.id!==me.uid:x.id===me.uid)||null,was=linked(),n=room?room.members.length:0,id=room&&room.id;room=r;
+  if(linked()&&store.get('linkN','')!==room.members.join()){if(!was||room.members.length>n){toast(t('nowLinked').replace('{who}',peer()));myCode='';if(S.msgr!=='hw'){S.msgr='hw';save()}}store.set('linkN',room.members.join())}
+  if(!linked())store.set('linkN','');
+  if(!r||r.id!==id){if(unMsg)unMsg();unMsg=r?C.onMessages(r.id,onMessages):null}
+  segs.forEach(f=>f());renderAcc();renderPhrases();renderCalls()}
+function deliver(m,kind){const r=C.send(room.id,m.text,kind);m.mid=r.id;m.st='wait';keep();
+  r.done.then(()=>{m.st='ok'},()=>{m.st='err'}).then(()=>{keep();sosState(m)});return m}
+const keep=()=>{store.set('chat',chat);renderChat()};
+function onMessages(list){let ch=false,news=null;
+  for(const m of list){const own=chat.find(x=>x.mid===m.id);if(own){if(own.st&&own.st!=='ok'){own.st='ok';ch=true}if(m.at>lastAt)lastAt=m.at;continue}
+    if(m.at<=lastAt)continue;lastAt=m.at;ch=true;const mine=m.from===me.uid;
+    chat.push({me:mine,text:m.text,mid:m.id,kind:m.kind,st:mine?'ok':'',who:mine?'':room&&room.names[m.from]||''});
+    if(!mine&&Date.now()-m.at<9e5)news=m.kind==='sos'||!news||news.kind!=='sos'?m:news}
+  if(!ch)return;while(chat.length>80)chat.shift();store.set('lastAt',lastAt);keep();
+  if(news){const who=room&&room.names[news.from]||t('contact');
+    if($('#alarm').classList.contains('on')&&!incoming)$('#alarmSt').textContent=who+': '+news.text;
+    else if(news.kind==='sos')sosIn(who);else{ping();if(location.hash&&location.hash!=='#phrases'||!$('#gate').hidden)toast(who+': '+news.text)}}}
+function ping(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=740;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.5);o.onended=()=>a.close()}catch(e){}}
+let incoming=false,sosMsg=null;
+function sosState(m){if(m===sosMsg&&$('#alarm').classList.contains('on')&&!incoming)$('#alarmSt').textContent=m.st==='ok'?t('sosTo').replace('{who}',peer()):t('sosNo')}
+function sosIn(who){incoming=true;stopAll();$('#alarmH').textContent=t('sosFrom').replace('{who}',who);$('#alarmSt').textContent='';$('#stop').textContent=t('coming');$('#alarm').classList.add('on');siren(true)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(!b||!linked())return;const m=chat[+b.dataset.sn];if(m)deliver(m)});
+if(CLOUD&&store.get('uid',''))cloudReady().catch(()=>{});
+{const n=store.get('note','');if(n){store.set('note','');setTimeout(()=>toast(t(n)),300)}}
 
 /* ---------- SOS ---------- */
 let ac,sirT,sayT;
@@ -667,14 +893,15 @@ function siren(on){
     let hi=0;const step=()=>{hi^=1;o.frequency.linearRampToValueAtTime(hi?1100:650,ac.currentTime+.4)};step();sirT=setInterval(step,450)}catch(e){}
 }
 function renderCalls(){
-  const p=S.cphone.replace(/[^\d+]/g,''),who=S.cname||t('contact');
+  const p=phone(S.cphone),who=S.cname||t('contact');
   const row=(href,icn,b,s)=>`<a class="li" href="${href}"><span class="ic">${ic(icn)}</span><span class="tx"><b>${esc(b)}</b><small>${esc(s)}</small></span><span class="go">${ic('chev')}</span></a>`;
-  $('#calls').innerHTML=(p?row('tel:'+esc(p),'phone',who,S.cphone)+row('sms:'+esc(p)+'?body='+encodeURIComponent(t('smsBody')),'msg',t('sms'),S.cphone):row('#settings','phone',t('noContact'),t('addIt')))
+  $('#calls').innerHTML=helper()?row('tel:112','siren','112',t('e112'))+row('tel:103','cross','103',t('e103')):(p?row('tel:'+esc(p),'phone',who,S.cphone).replace('<a ','<a data-call ')+row('sms:'+esc(p)+'?body='+encodeURIComponent(t('smsBody')),'msg',t('sms'),S.cphone):row('#settings','phone',t('noContact'),t('addIt')))
     +row('tel:112','siren','112',t('e112'))+row('tel:103','cross','103',t('e103'));
-  $('#alarmWho').innerHTML=(p?`${esc(who)}: <a href="tel:${esc(p)}">${esc(S.cphone)}</a><br>`:'')+`<a href="tel:112">112</a> · <a href="tel:103">103</a>`;
+  $('#sosinfo').textContent=helper()?t('helperInfo'):linked()?t('sosHw').replace('{who}',peer()):t('sosInfo');
+  $('#alarmWho').innerHTML=(p&&!helper()?`${esc(who)}: <a href="tel:${esc(p)}" data-call>${esc(S.cphone)}</a><br>`:'')+`<a href="tel:112">112</a> · <a href="tel:103">103</a>`;
 }
-$('#sos').onclick=()=>{$('#alarm').classList.add('on');siren(true);const s=DATA.extra.find(x=>x.id==='sos');let first=true;const go=()=>{say({id:'sos',text:s[S.lang],log:first});first=false};setTimeout(go,200);sayT=setInterval(go,4500)};
-$('#stop').onclick=()=>{$('#alarm').classList.remove('on');siren(false);stopAll()};
+$('#sos').onclick=()=>{incoming=false;$('#alarmH').textContent=t('alarmT');$('#stop').textContent=t('stop');$('#alarmSt').textContent=linked()?t('sosNo'):'';$('#alarm').classList.add('on');siren(true);const s=DATA.extra.find(x=>x.id==='sos');let first=true;const go=()=>{if(!$('#alarm').classList.contains('on'))return;say({id:'sos',text:s[S.lang],log:first,kind:'sos'});first=false};setTimeout(go,200);sayT=setInterval(go,4500)};
+$('#stop').onclick=()=>{$('#alarm').classList.remove('on');siren(false);stopAll();if(incoming){incoming=false;location.hash='phrases';if(linked())deliver(addMsg(true,t('coming')))}};
 
 /* ---------- settings ---------- */
 function seg(el,opts,key,after){
@@ -691,24 +918,25 @@ segs.push(seg($('#src'),()=>{const o=t('src').map((l,i)=>[['claude','rec','devic
 segs.push(seg($('#rate'),()=>t('rate').map((l,i)=>[[.85,1,1.15][i],l]),'rate'));
 segs.push(seg($('#dwell'),()=>[[0,t('off')],[800,'0,8 s'],[1200,'1,2 s'],[1800,'1,8 s'],[2500,'2,5 s']],'dwell'));
 segs.push(seg($('#size'),()=>t('size').map((l,i)=>[[1,1.15,1.3][i],l]),'k',apply));
-segs.push(seg($('#msgr'),()=>[['wa','WhatsApp'],['tg','Telegram'],['sms','SMS']],'msgr',renderPhrases));
+segs.push(seg($('#msgr'),()=>[...(linked()?[['hw','HeadWay']]:[]),['wa','WhatsApp'],['tg','Telegram'],['sms','SMS']],'msgr',()=>{renderPhrases();renderCalls()}));
 function apply(){document.documentElement.style.setProperty('--k',S.k);document.documentElement.toggleAttribute('data-big',S.k>1.2);document.body.classList.add('bigcur');pageInfo()}
 $('#test').onclick=()=>{const s=DATA.extra.find(x=>x.id==='test');say({id:'test',text:s[S.lang],log:false})};
 $('#cname').value=S.cname;$('#cphone').value=S.cphone;
 $('#cname').oninput=e=>{S.cname=e.target.value;save();renderCalls()};
 $('#cphone').oninput=e=>{S.cphone=e.target.value;save();renderCalls()};
+$('#cphone').onchange=()=>{if(S.cphone.trim()&&!phone(S.cphone))toast(t('e_num'))};
 function renderMine(){
   $('#mine').innerHTML=mine.length?mine.map((m,i)=>`<div class="mrow"><span>${esc(m)}</span><button data-del="${i}" data-d>${esc(t('del'))}</button></div>`).join(''):`<p>${esc(t('none'))}</p>`;
 }
-$('#mine').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;mine.splice(+b.dataset.del,1);store.set('mine',mine);renderMine();renderPhrases()};
+$('#mine').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;mine.splice(+b.dataset.del,1);keepMine();renderMine();renderPhrases()};
 
 /* ---------- i18n ---------- */
 function all(){
-  document.documentElement.lang=S.lang;
+  document.documentElement.lang=S.lang;renderAcc();if(C)C.setLang(S.lang);
   segs.forEach(r=>r());
   $$('[data-t]').forEach(el=>{const v=t(el.dataset.t);if(el.id==='sos'){return}el.textContent=v});
   $('#sos').innerHTML=`SOS<small>${esc(t('sosBtn'))}</small>`;
-  $$('[data-nav]').forEach(el=>{el.innerHTML=VIEWS.map(([v,i])=>`<button class="nav${v==='help'?' sosn':''}" data-go="${v}" data-d>${ic(i)}<span>${esc(t(v))}</span></button>`).join('')});
+  $$('[data-nav]').forEach(el=>{el.innerHTML=VIEWS.filter(x=>!helper()||x[0]!=='write').map(([v,i])=>`<button class="nav${v==='help'?' sosn':''}" data-go="${v}" data-d>${ic(i)}<span>${esc(t(v))}</span></button>`).join('')});
   $('.sidesos').innerHTML=ic('siren')+'SOS';
   if(!last){$('#said').textContent=t('ph');$('#said').classList.add('ph')}else{const p=last.id&&allP().find(x=>x.id===last.id);if(p){last.text=p[S.lang];show(last.text)}}
   for(const [q,k] of [['#pgu','pgUp'],['#scu','pgUp'],['#pgd','pgDn'],['#scd','pgDn']])$(q).setAttribute('aria-label',t(k));$('#again').innerHTML=ic('play');$('#again').setAttribute('aria-label',t('replay'));
@@ -724,7 +952,7 @@ function all(){
 
 /* ---------- AI ---------- */
 const LN={kk:'Kazakh',ru:'Russian',en:'English'};let spoken=[],aiList=[];
-function aiUI(){if($('#cstat')){const who=S.cname||t('contact');$('#cstat').textContent=t('with')+' '+who+(AI?' · '+t('aiOn'):'');$('#mic2').hidden=!DI}
+function aiUI(){chatStat();$('#mic2').hidden=!DI;
   $('#aifix').hidden=!AI;$('#mic').hidden=!DI;$('#suggest').disabled=!AI;
   if(!DI||!$('#mic').classList.contains('on'))$('#mic').innerHTML=ic('msg')+`<span>${esc(t('mic'))}</span>`;
   if(!AI&&capsDone)$('#aistat').textContent=t('aiOff');
@@ -774,10 +1002,10 @@ if(window.claude&&claude.use){
 /* ---------- chat ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;const m=chat[+b.dataset.rp];if(!m)return;
   const p=allP().find(x=>x[S.lang]===m.text);say(p?{id:p.id,text:m.text,log:false}:{text:m.text,log:false})});
-$('#fwd').onclick=()=>{if(!String(S.cphone||'').replace(/\D/g,'')){toast(t('noContact')+'. '+t('addIt'));return}S.fwd=!S.fwd;save();toast(S.fwd?t('fwdOnT').replace('{who}',S.cname||t('contact')):t('fwdOffT'));renderPhrases()};
+$('#fwd').onclick=()=>{if(!canSend()){toast(t('noContact')+'. '+t('addIt'));return}S.fwd=!S.fwd;save();toast(S.fwd?t('fwdOnT').replace('{who}',way()==='hw'?peer():S.cname||t('contact')):t('fwdOffT'));renderPhrases()};
 $('#chatclr').onclick=()=>{chat=[];store.set('chat',chat);aiList=[];if(cat==='ai')cat='basic';renderPhrases()};
 async function theirSaid(h){
-  h=h.trim();if(!h)return;addMsg(false,h);$('#heard2').value='';
+  h=h.trim();if(!h)return;if(helper()){if(!linked()){toast(t('noLink'));return}$('#heard2').value='';deliver(addMsg(true,h));return}addMsg(false,h);$('#heard2').value='';
   if(!AI)return;$('#cstat').textContent=t('thinking');
   const prompt=`You help a person who cannot speak or use their hands. They talk through an AAC app by choosing a reply that is spoken aloud for them.
 Someone just said to them: """${h}"""
@@ -807,32 +1035,42 @@ function toast(s){const el=$('#toast');el.textContent=s;el.style.display='block'
 function unlockAudio(){
   try{const a=new Audio('a/yes-kk.mp3');a.volume=0;a.play().catch(()=>{})}catch(e){}
   try{if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}catch(e){}}
-function gateBtns(){$('#go').textContent=S.uname?t('contAs')+' '+S.uname:t('create');$('#go2').textContent=S.uname?t('create'):t('haveP')}
-$('#go').onclick=()=>{unlockAudio();cancelDwell();$('#gate').hidden=true;if(!S.uname)startOnb()};
-$('#go2').onclick=()=>{unlockAudio();cancelDwell();if(S.uname){$('#gate').hidden=true;startOnb()}else toast(t('noProfile'))};
+/* start screen: who is here decides the buttons */
+function gateBtns(){const n=S.uname,b=(q,k,l)=>{$(q).hidden=!k;$(q).dataset.k=k||'';$(q).textContent=l||''};
+  b('#go',n?'cont':CLOUD?'up':'new',n?t('contAs')+' '+n:t(CLOUD?'accNew':'create'));
+  if(!CLOUD){b('#go2',n?'new':'none',t(n?'create':'haveP'));b('#go3','')}
+  else if(me){b('#go2','out',t('logout'));b('#go3','')}
+  else if(n){b('#go2','in',t('accIn'));b('#go3','')}
+  else{b('#go2','in',t('accIn'));b('#go3','new',t('accNo'))}}
+$('#gate').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;unlockAudio();cancelDwell();const k=b.dataset.k;
+  if(k==='cont'){$('#gate').hidden=true;if(incoming&&!ac)siren(true)}else if(k==='new'){$('#gate').hidden=true;startOnb()}else if(k==='none')toast(t('noProfile'));else if(k==='out')signOut();else auth(k)});
 /* onboarding */
 let ost=0,od={};
-function startOnb(){ost=0;od={uname:S.uname,cname:S.cname,cphone:S.cphone,mode:S.dwell?'m2':'m1'};$('#onb').hidden=false;renderOnb()}
+const steps=()=>!me?['o1','o2','o3','o4']:od.role==='helper'?['r0','o1']:['r0','o1','o2','o3','o4'];
+function startOnb(){ost=0;od={role:S.role,uname:S.uname,cname:S.cname,cphone:S.cphone,mode:S.dwell?'m2':'m1'};$('#onb').hidden=false;renderOnb()}
 function renderOnb(){
-  const st=[['o1','o1s'],['o2','o2s'],['o3','o3s'],['o4','o4s']][ost];
-  $('#oprog').style.width=((ost+1)/4*100)+'%';$('#obk').innerHTML=ic(ost?'arrow':'x');
-  let f='';
-  if(ost===0)f=`<input id="o_un" type="text" autocomplete="name" placeholder="${esc(t('unamePh'))}" value="${esc(od.uname||'')}">`;
-  if(ost===1)f=`<input id="o_cn" type="text" placeholder="${esc(t('cname'))}" value="${esc(od.cname||'')}"><input id="o_cp" type="tel" placeholder="+7 7__ ___ __ __" value="${esc(od.cphone||'')}">`;
-  if(ost===2)f=['m1','m2','m3'].map((m,i)=>`<button class="opt" data-mode="${m}" data-d aria-pressed="${od.mode===m}">${ic(['tilt','hold','tap'][i])}<span>${esc(t(m))}<small>${esc(t(m+'s'))}</small></span></button>`).join('');
-  $('#obody').innerHTML=`<h2>${esc(t(st[0]))}</h2><p>${esc(t(st[1]))}</p>${f}${ost===3?'<img src="img/bust.webp" alt="">':''}`;
-  $('#onext').textContent=ost===3?t('done'):t('next');$('#oskip').textContent=t('skip');$('#oskip').hidden=ost!==1;
-  const un=$('#o_un');if(un){const chk=()=>{$('#onext').disabled=!un.value.trim()};un.oninput=chk;chk();setTimeout(()=>un.focus(),50)}else $('#onext').disabled=false;
+  const L=steps(),st=L[ost],end=ost===L.length-1;
+  $('#oprog').style.width=((ost+1)/L.length*100)+'%';$('#obk').innerHTML=ic(ost?'arrow':'x');$('#obk').hidden=!ost&&!!me;
+  const opt=(d,on,i,a,b)=>`<button class="opt" ${d} data-d aria-pressed="${on}">${ic(i)}<span>${esc(a)}<small>${esc(b)}</small></span></button>`;let f='';
+  if(st==='r0')f=opt('data-orole="user"',od.role!=='helper','msg',t('rUser'),t('rUsers'))+opt('data-orole="helper"',od.role==='helper','phone',t('rHelp'),t('rHelps'));
+  if(st==='o1')f=`<input id="o_un" type="text" autocomplete="name" maxlength="60" aria-label="${esc(t('unamePh'))}" placeholder="${esc(t('unamePh'))}" value="${esc(od.uname||'')}">`;
+  if(st==='o2')f=`<input id="o_cn" type="text" aria-label="${esc(t('cname'))}" placeholder="${esc(t('cname'))}" value="${esc(od.cname||'')}"><input id="o_cp" type="tel" aria-label="${esc(t('contact'))}" placeholder="+7 7__ ___ __ __" value="${esc(od.cphone||'')}"><div class="err" id="o_e" role="alert"></div>`;
+  if(st==='o3')f=['m1','m2','m3'].map((m,i)=>opt(`data-mode="${m}"`,od.mode===m,['tilt','hold','tap'][i],t(m),t(m+'s'))).join('');
+  $('#obody').innerHTML=`<h2>${esc(t(st))}</h2><p>${esc(t(st==='o4'&&me?'o4a':st==='o1'&&od.role==='helper'?'r0s':st+'s'))}</p>${f}${st==='o4'?'<img src="img/bust.webp" alt="">':''}`;
+  $('#onext').textContent=end&&st==='o4'?t('done'):t('next');$('#oskip').textContent=t('skip');$('#oskip').hidden=st!=='o2';
+  const un=$('#o_un');if(un){const chk=()=>{$('#onext').disabled=!un.value.trim()};un.oninput=chk;chk();un.focus()}else $('#onext').disabled=false;
 }
-$('#obody').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;od.mode=b.dataset.mode;renderOnb()});
+$('#obody').addEventListener('click',e=>{const b=e.target.closest('[data-mode],[data-orole]');if(!b)return;if(b.dataset.mode)od.mode=b.dataset.mode;else od.role=b.dataset.orole;renderOnb()});
 function grab(){if($('#o_un'))od.uname=$('#o_un').value.trim();if($('#o_cn')){od.cname=$('#o_cn').value.trim();od.cphone=$('#o_cp').value.trim()}}
-$('#onext').onclick=()=>{grab();if(ost===0&&!od.uname)return;if(ost<3){ost++;renderOnb();return}
-  S.uname=od.uname;S.cname=od.cname||'';S.cphone=od.cphone||'';S.dwell=od.mode==='m2'?1200:0;save();
-  $('#cname').value=S.cname;$('#cphone').value=S.cphone;$('#uname').value=S.uname;$('#onb').hidden=true;all()};
+$('#onext').onclick=()=>{grab();const L=steps(),st=L[ost];if(st==='o1'&&!od.uname)return;if(st==='o2'&&od.cphone&&!phone(od.cphone)){$('#o_e').textContent=t('e_num');return}
+  if(ost<L.length-1){ost++;renderOnb();return}
+  const h=od.role==='helper';S.role=od.role||'user';S.uname=od.uname;S.cname=od.cname||'';S.cphone=od.cphone||'';if(!h)S.dwell=od.mode==='m2'?1200:0;else S.dwell=0;save();
+  $('#cname').value=S.cname;$('#cphone').value=S.cphone;$('#uname').value=S.uname;$('#onb').hidden=true;location.hash='phrases';all();if(h&&!linked())auth('join')};
 $('#oskip').onclick=()=>{grab();od.cname='';od.cphone='';ost++;renderOnb()};
 $('#obk').onclick=()=>{if(ost>0){grab();ost--;renderOnb()}else{$('#onb').hidden=true;if(!S.uname)$('#gate').hidden=false}};
 $('#uname').oninput=e=>{S.uname=e.target.value.trim();save();renderPhrases()};
 $('#logout').onclick=()=>{$('#gate').hidden=false;gateBtns()};
+
 
 txt.value=store.get('draft','');
 /* ---------- measurement mode ---------- */

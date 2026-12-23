@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Who may read and write what. Paste this file into Firebase console, Firestore, Rules.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+
+    // Profile, settings and own phrases: only the person themselves.
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    // One room per person who speaks through HeadWay. The room id is that person's uid.
+    match /rooms/{owner} {
+      function old() { return resource.data; }
+      function new() { return request.resource.data; }
+      function changed() { return new().diff(old()).affectedKeys(); }
+      function invite() { return get(/databases/$(db)/documents/invites/$(new().join)).data; }
+
+      // A one-time code from the owner lets exactly one more person in, and is used up in the same write.
+      function joining() {
+        return changed().hasOnly(['members', 'names', 'join'])
+          && !(me() in old().members)
+          && new().members == old().members.concat([me()])
+          && new().members.size() <= 6
+          && new().names.diff(old().names).affectedKeys().hasOnly([me()])
+          && new().names[me()] is string && new().names[me()].size() <= 60
+          && invite().room == owner
+          && invite().until > request.time
+          && !existsAfter(/databases/$(db)/documents/invites/$(new().join));
+      }
+      function leaving() {
+        return changed().hasOnly(['members', 'names'])
+          && me() in old().members && me() != owner
+          && new().members == old().members.removeAll([me()])
+          && new().names.diff(old().names).affectedKeys().hasOnly([me()]);
+      }
+      function renaming() {
+        return changed().hasOnly(['names']) && me() in old().members
+          && new().names.diff(old().names).affectedKeys().hasOnly([me()])
+          && new().names[me()] is string && new().names[me()].size() <= 60;
+      }
+      // The owner can rename themselves and remove people, but cannot add anyone without a code.
+      function ownerEdit() {
+        return me() == owner && owner in new().members
+          && changed().hasOnly(['members', 'names'])
+          && old().members.hasAll(new().members);
+      }
+
+      allow get: if signedIn() && (me() == owner || me() in old().members);
+      allow list: if signedIn() && me() in old().members;
+      allow create: if signedIn() && me() == owner && new().members == [owner]
+        && new().keys().hasOnly(['members', 'names']);
+      allow update: if signedIn() && (joining() || leaving() || renaming() || ownerEdit());
+      allow delete: if signedIn() && me() == owner;
+
+      match /messages/{id} {
+        function member() {
+          return signedIn() && me() in get(/databases/$(db)/documents/rooms/$(owner)).data.members;
+        }
+        allow read: if member();
+        allow create: if member()
+          && request.resource.data.keys().hasOnly(['from', 'text', 'kind', 'at'])
+          && request.resource.data.from == me()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+          && request.resource.data.kind in ['msg', 'sos']
+          && request.resource.data.at == request.time;
+        allow delete: if signedIn() && me() == owner;
+      }
+    }
+
+    // One-time codes. They can be opened by exact code only, never listed.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['room', 'until'])
+        && request.resource.data.room == me()
+        && request.resource.data.until > request.time
+        && request.resource.data.until < request.time + duration.value(25, 'h');
+      allow delete: if signedIn() && (resource.data.room == me()
+        || me() in getAfter(/databases/$(db)/documents/rooms/$(resource.data.room)).data.members);
+    }
+  }
+}

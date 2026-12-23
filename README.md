@@ -98,10 +98,11 @@ Source: [`app-src/template.html`](app-src/template.html) (HTML, CSS, JavaScript,
 - **Pain scale (Ауырсыну).** Buttons 0–10 that fill up as the pain grows ("Ауырсынуым оннан жеті" – "my pain is seven out of ten") and ten body parts ("my head hurts", "my chest hurts" …).
 - **Keyboard (Жазу).** A big keyboard with all nine Kazakh letters (ә і ң ғ ү ұ қ ө һ) on top, word completion and next-word prediction that learns from what the user says. On a phone every row is split in two, so each key is about 60 px wide.
 - **SOS (Көмек).** A loud siren, a repeated spoken call for help, and buttons to call or text the relative, 112 and 103. Nothing is sent automatically: the person or a helper confirms.
-- **Send to a relative.** With “Send to my contact” on, every chosen phrase is also opened in WhatsApp, Telegram or SMS to the saved contact.
+- **Send to someone close.** One tap under the spoken phrase sends it, or every phrase goes out by itself when “Send to my contact” is on. It opens WhatsApp, Telegram or SMS, or goes straight to the other person's HeadWay when the two accounts are connected.
+- **Call.** The phone button asks once, then calls the contact. The Android app starts the call directly on speakerphone, the web app opens the dialler. 112 and 103 always go through the dialler.
 - **Dwell click.** Holding the cursor on a button for 0.8–2.5 s presses it, for people who cannot tilt their head. The button fills with colour while the time runs.
 - **Page buttons.** A head mouse has no wheel and cannot swipe, so everything that scrolls also has large up and down buttons.
-- **Profile.** Name, helper's contact and the preferred click method are set in a short onboarding. All data stays on the device (localStorage): no account, no server, no tracking.
+- **Profile and account.** Name, contact and click method are set in a short onboarding. Without an account everything stays on the device. An optional account (email and password) saves settings and own phrases, and connects a helper with a one-time code, so messages and SOS reach their HeadWay while it is open. See [`cloud/README.md`](cloud/README.md).
 - **Measurement mode** for testing the device with real people (see below).
 - **Voice.** Ready phrases use the recordings; typed text uses the phone's own text-to-speech (in the Android app through the native TTS engine).
 - Experimental: when opened inside the Claude app, the AI can suggest replies to what the other person said. A standalone AI server is on the roadmap.
@@ -125,6 +126,7 @@ Results of our tests will be published here.
 
   ```bash
   python3 app-src/build.py          # app-src → app/index.html
+  npm run build:cloud               # only after changing app-src/cloud.js
   npm ci                            # Capacitor
   npx cap add android
   npm run android:icons
@@ -146,7 +148,9 @@ Results of our tests will be published here.
 app/                     the finished web app (also packed into the Android app)
   index.html             built from app-src/
   a/                     voice recordings of the ready phrases (kk, ru, en)
-app-src/                 app source: template.html, phrases.json, build.py
+app-src/                 app source: template.html, phrases.json, cloud.js, build.py
+cloud/                   access rules for accounts and messages, setup guide
+plugins/call/            Android plugin that starts a phone call
 site/                    the product site, published at /about/
   src/                   generator of the 3D head and its still pictures
 firmware/                ESP32 head mouse firmware and the assembly guide
