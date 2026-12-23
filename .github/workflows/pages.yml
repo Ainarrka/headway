@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'app/**'
+      - 'site/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -30,8 +31,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # The app stays at the root, the product site goes to about/
+      - run: |
+          mkdir _site
+          cp -r app/. _site/
+          cp -r site _site/about
+          rm -rf _site/about/src
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

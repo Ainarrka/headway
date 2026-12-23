@@ -1,0 +1,9 @@
+{
+  "name": "headway-call",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starts a phone call from the HeadWay Android app without a second tap in the dialler.",
+  "license": "MIT",
+  "capacitor": { "android": { "src": "android" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

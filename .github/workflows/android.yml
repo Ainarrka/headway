@@ -9,6 +9,7 @@ on:
     paths:
       - 'app/**'
       - 'assets/**'
+      - 'plugins/**'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'

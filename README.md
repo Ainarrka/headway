@@ -11,9 +11,11 @@ for people who cannot use their hands.</p>
 <a href="https://github.com/Ainarrka/headway/actions/workflows/firmware.yml"><img src="https://github.com/Ainarrka/headway/actions/workflows/firmware.yml/badge.svg" alt="Firmware"></a>
 </p>
 
-<p align="center"><img src="docs/screens.png" alt="HeadWay app: start screen, conversation, pain scale, Kazakh keyboard"></p>
+<p align="center"><img src="docs/screens.png" alt="HeadWay app: start screen, conversation, pain scale, Kazakh keyboard, SOS"></p>
 
-**Try it:** web app <https://ainarrka.github.io/headway/> · Android APK in [Releases](https://github.com/Ainarrka/headway/releases) · [на русском](#на-русском) · [қазақша](#қазақша)
+**Try it:** product site <https://ainarrka.github.io/headway/about/> · web app <https://ainarrka.github.io/headway/> · Android APK in [Releases](https://github.com/Ainarrka/headway/releases) · [на русском](#на-русском) · [қазақша](#қазақша)
+
+<p align="center"><img src="docs/site.png" alt="HeadWay product site: a head wearing the head mouse next to a phone with the app"></p>
 
 ---
 
@@ -93,12 +95,14 @@ Source: [`app-src/template.html`](app-src/template.html) (HTML, CSS, JavaScript,
 
 - **Talk (Сөйлесу).** A conversation view: what the other person says is typed or dictated into the chat, the user answers with big phrase buttons. *Yes / No* are always on screen. Tapping a sent phrase repeats it.
 - **Ready phrases** in four categories (basics, needs, health, conversation) plus the user's own phrases, in Kazakh, Russian and English, with pre-recorded voice files so they sound the same offline.
-- **Pain scale (Ауырсыну).** Buttons 0–10 from green to red ("Ауырсынуым оннан жеті" – "my pain is seven out of ten") and ten body parts ("my head hurts", "my chest hurts" …).
-- **Keyboard (Жазу).** A big keyboard with all nine Kazakh letters (ә і ң ғ ү ұ қ ө һ) on top, word completion and next-word prediction that learns from what the user says.
+- **Pain scale (Ауырсыну).** Buttons 0–10 that fill up as the pain grows ("Ауырсынуым оннан жеті" – "my pain is seven out of ten") and ten body parts ("my head hurts", "my chest hurts" …).
+- **Keyboard (Жазу).** A big keyboard with all nine Kazakh letters (ә і ң ғ ү ұ қ ө һ) on top, word completion and next-word prediction that learns from what the user says. On a phone every row is split in two, so each key is about 60 px wide.
 - **SOS (Көмек).** A loud siren, a repeated spoken call for help, and buttons to call or text the relative, 112 and 103. Nothing is sent automatically: the person or a helper confirms.
-- **Send to a relative.** With the ✈ button on, every chosen phrase is also opened in WhatsApp, Telegram or SMS to the saved contact.
-- **Dwell click.** Holding the cursor on a button for 0.8–2.5 s presses it, for people who cannot tilt their head. A filling bar shows the progress.
-- **Profile.** Name, helper's contact and the preferred click method are set in a short onboarding. All data stays on the device (localStorage): no account, no server, no tracking.
+- **Send to someone close.** One tap under the spoken phrase sends it, or every phrase goes out by itself when “Send to my contact” is on. It opens WhatsApp, Telegram or SMS, or goes straight to the other person's HeadWay when the two accounts are connected.
+- **Call.** The phone button asks once, then calls the contact. The Android app starts the call directly on speakerphone, the web app opens the dialler. 112 and 103 always go through the dialler.
+- **Dwell click.** Holding the cursor on a button for 0.8–2.5 s presses it, for people who cannot tilt their head. The button fills with colour while the time runs.
+- **Page buttons.** A head mouse has no wheel and cannot swipe, so everything that scrolls also has large up and down buttons.
+- **Profile and account.** Name, contact and click method are set in a short onboarding. Without an account everything stays on the device. An optional account (email and password) saves settings and own phrases, and connects a helper with a one-time code, so messages and SOS reach their HeadWay while it is open. See [`cloud/README.md`](cloud/README.md).
 - **Measurement mode** for testing the device with real people (see below).
 - **Voice.** Ready phrases use the recordings; typed text uses the phone's own text-to-speech (in the Android app through the native TTS engine).
 - Experimental: when opened inside the Claude app, the AI can suggest replies to what the other person said. A standalone AI server is on the roadmap.
@@ -122,6 +126,7 @@ Results of our tests will be published here.
 
   ```bash
   python3 app-src/build.py          # app-src → app/index.html
+  npm run build:cloud               # only after changing app-src/cloud.js
   npm ci                            # Capacitor
   npx cap add android
   npm run android:icons
@@ -129,13 +134,27 @@ Results of our tests will be published here.
   cd android && ./gradlew assembleDebug
   ```
 
+## Design
+
+- **One accent.** Blue means "HeadWay acts": the cursor, speech and the main button. Red is used only for asking for help. Everything else is stone, paper and ink.
+- **Targets.** Phrase buttons are at least 88 px high on an upright phone (72 px when it is held sideways), keyboard keys 44 px (40 px sideways), the main controls 48 px or more, and text contrast is at least 4.5:1.
+- **Feedback.** A button fills with colour during a dwell click, and the phrase being spoken is shown large in blue.
+- **Motion.** Movement shows what the head, the cursor or the message does. In the app it lasts under half a second after a press; the head beside the conversation turns after the cursor and shows a blue wave while the phone speaks. The site has a pause button, and with reduced motion or no WebGL both show still pictures.
+- **Type.** Onest in light and regular weights, with all Kazakh letters. Without internet the system font is used.
+- The tokens are at the top of the `<style>` block in `app-src/template.html` and `site/index.html`.
+
 ## Repository
 
 ```
 app/                     the finished web app (also packed into the Android app)
   index.html             built from app-src/
+  bust.js, bust.bin      the 3D head, copied from site/ by the build
   a/                     voice recordings of the ready phrases (kk, ru, en)
-app-src/                 app source: template.html, phrases.json, build.py
+app-src/                 app source: template.html, phrases.json, cloud.js, build.py
+cloud/                   access rules for accounts and messages, setup guide
+plugins/call/            Android plugin that starts a phone call
+site/                    the product site, published at /about/
+  src/                   generator of the 3D head and its still pictures
 firmware/                ESP32 head mouse firmware and the assembly guide
 assets/                  Android icon and splash screen
 docs/                    logo and screenshots
@@ -160,7 +179,7 @@ capacitor.config.json    Android app settings (Capacitor)
 
 - Code: MIT license, see [LICENSE](LICENSE).
 - Voice recordings of the ready phrases were generated with [Piper TTS](https://github.com/rhasspy/piper) voices (Kazakh `issai`, Russian `irina`, English `lessac`). Each voice has its own license, see the voice model cards before any commercial use.
-- [T-vK/ESP32-BLE-Mouse](https://github.com/T-vK/ESP32-BLE-Mouse), [Capacitor](https://capacitorjs.com), [@capacitor-community/text-to-speech](https://github.com/capacitor-community/text-to-speech), the [Inter](https://rsms.me/inter/) font (SIL Open Font License).
+- [T-vK/ESP32-BLE-Mouse](https://github.com/T-vK/ESP32-BLE-Mouse), [Capacitor](https://capacitorjs.com), [@capacitor-community/text-to-speech](https://github.com/capacitor-community/text-to-speech), the [Onest](https://fonts.google.com/specimen/Onest) font (SIL Open Font License).
 - Parts of the code and documentation were written with the help of the AI assistant Claude (Anthropic).
 
 ---
