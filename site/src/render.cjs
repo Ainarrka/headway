@@ -4,10 +4,10 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const PICTURES = [
-  ['app/img/bust.webp',1000,1000,{view:-32,tilt:7,zoom:.57,y:-.27,dens:21,x:.04}],
-  ['site/img/turn.webp',800,800,{view:-180,tilt:34,yaw:-32,zoom:.62,y:-.1}],
-  ['site/img/click.webp',800,800,{view:-180,tilt:8,roll:-22,x:-.2,zoom:.62,y:-.2}],
-  ['site/img/back.webp',800,800,{view:-180,tilt:8,roll:22,x:.2,zoom:.62,y:-.2}], ['site/img/device.webp',1600,1000,{view:-28,tilt:20,y:.98,x:-.1,zoom:1.02,dens:19}],
+  ['app/img/bust.webp',1000,1000,{view:-32,tilt:14,zoom:.54,y:0,dens:21,x:.04}],
+  ['site/img/turn.webp',800,800,{view:-180,tilt:34,yaw:-32,zoom:.58,y:-.02}],
+  ['site/img/click.webp',800,800,{view:-180,tilt:17,roll:-22,x:-.2,zoom:.57,y:-.05}],
+  ['site/img/back.webp',800,800,{view:-180,tilt:17,roll:22,x:.2,zoom:.57,y:-.05}], ['site/img/device.webp',1600,1000,{view:-28,tilt:30,y:1.05,x:0,zoom:1.05,dens:19}],
 ];
 (async () => {
   const browser = await chromium.launch(), page = await browser.newPage();

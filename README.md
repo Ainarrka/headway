@@ -136,7 +136,7 @@ Results of our tests will be published here.
 
 ## Design
 
-- **One accent.** Blue means "HeadWay acts": the electronics on the head, the cursor, speech and the main button. Red is used only for asking for help. Everything else is stone, paper and ink.
+- **One accent.** Blue means "HeadWay acts": the cursor, speech and the main button. Red is used only for asking for help. Everything else is stone, paper and ink.
 - **Targets.** Phrase buttons are at least 84 px high, the main controls 48 px or more, and text contrast is at least 4.5:1.
 - **Feedback.** A button fills with colour during a dwell click, and the phrase being spoken is shown large in blue.
 - **Motion.** Movement shows what the head, the cursor or the message does. In the app it lasts under half a second after a press. The site has a pause button, and with reduced motion or no WebGL both show still pictures.

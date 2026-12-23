@@ -1,6 +1,6 @@
 // HeadWay service worker: works offline, but always tries the network first for the page itself,
 // so a new version of the app reaches people as soon as they are online.
-const CACHE = 'headway-v5';
+const CACHE = 'headway-v6';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg', 'img/bust.webp', 'cloud.js', 'bust.js', 'bust.bin'];
 
 self.addEventListener('install', event => {

@@ -1163,11 +1163,11 @@ async function gateHead(){if(still.matches||$('#gate').hidden)return;const c=$('
   try{if(!head){if(!window.Bust)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='bust.js';s.onload=ok;s.onerror=no;document.head.append(s)});head=await Bust(c,'bust.bin',{dpr:2,dot:2})}}catch(e){head=null;return}
   $('.gate .art img').style.visibility='hidden';let t=0,last=performance.now(),yaw=0,pitch=0;const s=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},hump=(a,b)=>t>a&&t<b?Math.sin(Math.PI*(t-a)/(b-a)):0;
   const step=now=>{if(my!==headRun||$('#gate').hidden)return;requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-    const r=c.getBoundingClientRect(),z=.57*Math.min(1,r.width/r.height),k=1-Math.exp(-dt*7);let y=0,p=0;
+    const r=c.getBoundingClientRect(),z=.54*Math.min(1,r.width/r.height),k=1-Math.exp(-dt*7);let y=0,p=0;
     if(aimAt&&t>2){y=Math.max(-38,Math.min(38,(aimAt.x-r.left-r.width/2)/innerWidth*70));p=Math.max(-16,Math.min(20,(aimAt.y-r.top-r.height*.4)/innerHeight*36))}else y=26*Math.sin(Math.PI*2*Math.max(0,Math.min(1,(t-2.4)/1.8)));
     yaw+=(y-yaw)*k;pitch+=(p-pitch)*k;
     if(t>5.2&&Math.abs(y-yaw)<.05&&Math.abs(p-pitch)<.05&&r.width===step.w&&r.height===step.h)return;step.w=r.width;step.h=r.height;
-    head.draw({view:-32,tilt:7,zoom:z,x:.04,y:-2.02+1/z,yaw,pitch,roll:aimAt?0:-16*hump(4.2,5.1),ex:2.6*(1-s((t-1.2)/.9)),rev:t>2.4?9:-2.7+4.4*s((t-.8)/1.2),form:Math.min(1,t/1.4),dots:Math.max(0,Math.min(1,t*4,1-(t-1.7)/.6)),dens:21})};
+    head.draw({view:-32,tilt:14,zoom:z,x:.04,y:-1.72+.93/z,yaw,pitch,roll:aimAt?0:-16*hump(4.2,5.1),ex:.6*(1-s((t-1.2)/.9)),rev:t>2.4?9:-2.7+4.4*s((t-.8)/1.2),form:Math.min(1,t/1.4),dots:Math.max(0,Math.min(1,t*4,1-(t-1.7)/.6)),dens:21})};
   requestAnimationFrame(step)}
 let aimAt=null;addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!$('#gate').hidden)aimAt={x:e.clientX,y:e.clientY}},{passive:true});
 

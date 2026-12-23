@@ -2,19 +2,21 @@
 
 The shape is a signed distance field built from ellipsoids and capsules, turned into
 a triangle mesh with marching cubes. 1 unit = 100 mm, x = right, y = up, z = forward,
-so the sensor (21 x 16 mm) and the ESP32 board (52 x 28 mm) are drawn to scale.
+so the case (140 x 42 mm), the sensor (21 x 16 mm) and the ESP32 board (52 x 28 mm)
+are drawn to scale. The case follows the formulas of the project's own 3D-printable model.
 
-Needs: pip install numpy scikit-image
+Needs: pip install numpy scikit-image manifold3d
 Usage: python3 site/src/bust.py
 
 File format (little endian): uint32 vertex count, uint32 index count, then
 int16 x,y,z (value / 10000), int8 normal x,y,z, uint8 part, uint16 indices.
-Parts: 0 skin, 1 headband, 2 electronics.
+Parts: 0 skin, 1 headband, 2 lid, 3 case, 4 sensor, 5 ESP32 board, 6 metal on the board.
 """
 import pathlib
 import struct
 
 import numpy as np
+from manifold3d import Manifold, Mesh
 from skimage import measure
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "bust.bin"
@@ -83,41 +85,114 @@ TH = np.linspace(0, np.pi, 181)
 RR = np.convolve(np.pad(ring_radius(TH), 12, "edge"), np.ones(25) / 25, "valid")
 
 
-def local(p, theta):
-    """Coordinates of p in the frame of the band at angle theta: along, out, forward."""
-    r = np.interp(abs(theta), TH, RR)
-    s, c = np.sin(theta), np.cos(theta)
-    x, y = p[0] - s * r, p[1] - CY - c * r
-    return x * c - y * s, x * s + y * c, p[2] - CZ
-
-
-def box(q, h, rnd):
-    d = [np.abs(q[i]) - h[i] + rnd for i in range(3)]
-    out = np.sqrt(sum(np.maximum(v, 0) ** 2 for v in d))
-    return out + np.minimum(np.maximum(np.maximum(d[0], d[1]), d[2]), 0) - rnd
-
-
-def band(p):
-    th = np.arctan2(p[0], p[1] - CY)
-    r = np.hypot(p[0], p[1] - CY)
-    q = (np.maximum(np.abs(th) - 1.72, 0) * r, r - np.interp(np.abs(th), TH, RR) - .01, p[2] - CZ)
-    d = box(q, (.02, .028, .085), .026)
+def cups(p):
     x = np.abs(p[0])
     rad = np.sqrt(((p[1] + .07) / 1.18) ** 2 + (p[2] - CZ) ** 2)
     dx, dr = np.abs(x - .80) - .085, rad - .27
-    cup = np.minimum(np.maximum(dx, dr), 0) + np.hypot(np.maximum(dx, 0), np.maximum(dr, 0)) - .045
-    return smin(d, cup, .03)
+    return np.minimum(np.maximum(dx, dr), 0) + np.hypot(np.maximum(dx, 0), np.maximum(dr, 0)) - .045
 
 
-def electronics(p):
-    a = local(p, 0.0)                                              # sensor, flat on top
-    d = box((a[0], a[1] - .085, a[2]), (.105, .045, .085), .022)
-    b = local(p, .72)                                              # ESP32 board on the side
-    d = np.minimum(d, box((b[0], b[1] - .085, b[2]), (.26, .045, .14), .022))
-    th = np.arctan2(p[0], p[1] - CY)                               # wires between them
-    r = np.hypot(p[0], p[1] - CY)
-    q = np.hypot(r - np.interp(np.abs(th), TH, RR) - .055, p[2] - CZ) - .02
-    return np.minimum(d, np.maximum(q, np.maximum(-th, th - .72)))
+# The case, in the frame of its own model: x along the headband, y to the back, z up from the top of the headband.
+# The model is drawn for a headband with a radius of 90 mm, so on() bends every point onto the headband of this head.
+LEN, WIDE, HIGH, SEAM, BEND = .70, .21, .232, .10, .90
+TOP = CY + RR[0] + .038
+ARC = np.concatenate([[0], np.cumsum((RR[1:] + RR[:-1]) / 2 + .038) * (TH[1] - TH[0])])
+
+
+def on(v):
+    turn = np.arctan2(v[:, 0], v[:, 2] + BEND)
+    over = np.hypot(v[:, 0], v[:, 2] + BEND) - BEND
+    th = np.interp(np.abs(turn) * BEND, ARC, TH)
+    r = np.interp(th, TH, RR) + .038 + over
+    return np.stack([np.sign(turn) * np.sin(th) * r, CY + np.cos(th) * r, CZ - v[:, 1]], 1)
+
+
+def soft(c):
+    return np.sign(c) * np.abs(c) ** .625
+
+
+def form(rows=72, cols=80):
+    """One smooth surface through rounded sections, the same formulas as the part "form" of the case model."""
+    u = np.sin(np.radians(np.linspace(-84, 84, rows)))
+    a = np.linspace(0, 2 * np.pi, cols, endpoint=False)
+    fade, x = 1 - u ** 4, LEN * u
+    rise = (HIGH + 1.1 * LEN ** 2 / (2 * BEND) * u * u) * fade ** 2
+    drop = np.sqrt(BEND ** 2 - x * x) - BEND - .03
+    y = (WIDE * fade ** .375)[:, None] * soft(np.cos(a))
+    s = soft(np.sin(a))
+    z = drop[:, None] + (rise + .03)[:, None] * np.maximum(s, 0) + .06 * np.minimum(s, 0)
+    v = np.concatenate([np.stack([np.repeat(x[:, None], cols, 1), y, z], 2).reshape(-1, 3), [[x[0], 0, drop[0]], [x[-1], 0, drop[-1]]]])
+    t, n, last = [], rows * cols, (rows - 1) * cols
+    for i in range(cols):
+        k = (i + 1) % cols
+        t += [(n, i, k), (n + 1, last + k, last + i)]
+        t += [q for r in range(0, last, cols) for q in ((r + i, r + cols + i, r + k), (r + k, r + cols + i, r + cols + k))]
+    return Manifold(Mesh(v.astype("f4"), np.array(t, "u4")[:, ::-1]))
+
+
+def block(at, size):
+    return Manifold.cube(size, True).translate(at)
+
+
+def roll(r, z, deep):
+    return Manifold.cylinder(deep, r, r, 240, True).rotate((90, 0, 0)).translate((0, 0, z - r))
+
+
+outer = form()
+outer = outer if outer.volume() > 0 else Manifold()
+room = block((0, 0, .11), (.568, .328, .17)) ^ outer.scale((.94, .88, .88))   # never breaks through the lid
+wrap = roll(1.038, -.03, 1) ^ block((0, 0, 0), (1.10, 2, 2))       # the case holds the headband by its edges, less towards the tips
+lid = outer - block((0, 0, SEAM - .996), (2, 2, 2)) - room - block((.494, 0, .371), (.40, .13, .40))
+case = outer - block((0, 0, SEAM + 1), (2, 2, 2)) - room - roll(BEND, 0, .312) - wrap \
+    - (roll(BEND, 0, 1) - block((0, 0, 0), (1.10, 2, 2)))
+sensor = block((0, 0, .05), (.21, .16, .016)) + block((0, 0, .062), (.04, .04, .012))
+board = block((.005, 0, .149), (.52, .28, .016))
+for side in (-.127, .127):
+    board += block((.005, side, .125), (.381, .025, .05))
+metal = block((-.105, 0, .172), (.18, .16, .031)) + block((.245, 0, .17), (.06, .085, .028))
+
+
+def solid(m, long=.05, crease=32):
+    """Bends a solid onto the headband. Normals are smooth, but edges sharper than the crease angle stay sharp."""
+    m = m.refine_to_length(long).to_mesh()
+    v, t = on(np.asarray(m.vert_properties)[:, :3].astype(float)), np.asarray(m.tri_verts).astype(int)
+    f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    unit = f / (np.linalg.norm(f, axis=1, keepdims=True) + 1e-12)
+    around = [[] for _ in v]
+    for i, q in enumerate(t):
+        for j in q:
+            around[j].append(i)
+    seen, vv, nn, tt = {}, [], [], np.empty_like(t)
+    for i, q in enumerate(t):
+        for c, j in enumerate(q):
+            near = [k for k in around[j] if unit[k] @ unit[i] > np.cos(np.radians(crease))]
+            n = f[near].sum(0)
+            n /= np.linalg.norm(n) + 1e-12
+            key = (j, *np.round(n * 12).astype(int))
+            if key not in seen:
+                seen[key] = len(vv)
+                vv.append(v[j]), nn.append(n)
+            tt[i, c] = seen[key]
+    return np.array(vv), np.array(nn), tt
+
+
+def strap(cols=20, rows=150):
+    """The headband itself: a rounded strip swept from cup to cup."""
+    a = np.linspace(0, 2 * np.pi, cols, endpoint=False)
+    th = np.linspace(-1.75, 1.75, rows)
+    mid = np.interp(np.abs(th), TH, RR) + .01
+    up, wide = .028 * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .5, .135 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .5
+    r = mid[:, None] + up
+    v = np.stack([np.sin(th)[:, None] * r, CY + np.cos(th)[:, None] * r, np.broadcast_to(CZ + wide, r.shape)], 2)
+    da, dt = np.roll(v, -1, 1) - np.roll(v, 1, 1), np.gradient(v, axis=0)
+    n = np.cross(da, dt)
+    n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-12
+    out = np.stack([np.sin(th)[:, None] * up, np.cos(th)[:, None] * up, np.broadcast_to(wide, r.shape)], 2)
+    n *= np.sign((n * out).sum(2).mean())
+    t = [q for i in range(rows - 1) for c in range(cols)
+         for q in ((i * cols + c, (i + 1) * cols + c, i * cols + (c + 1) % cols),
+                   (i * cols + (c + 1) % cols, (i + 1) * cols + c, (i + 1) * cols + (c + 1) % cols))]
+    return v.reshape(-1, 3), n.reshape(-1, 3), np.array(t)
 
 
 def mesh(f, lo, hi, step):
@@ -133,12 +208,13 @@ def mesh(f, lo, hi, step):
 
 
 parts = [
-    mesh(skin, (-1.75, -2.62, -1.25), (1.75, 1.35, 1.2), .054),
-    mesh(band, (-1.05, -.5, -.5), (1.05, 1.4, .3), .034),
-    mesh(electronics, (-.25, .3, -.35), (1.2, 1.5, .15), .0175),
+    (0, *mesh(skin, (-1.75, -2.62, -1.25), (1.75, 1.35, 1.2), .054)),
+    (1, *mesh(cups, (-1.05, -.5, -.5), (1.05, .4, .3), .034)),
+    (1, *strap()),
+    (2, *solid(lid)), (3, *solid(case)), (4, *solid(sensor)), (5, *solid(board)), (6, *solid(metal)),
 ]
 pos, nor, part, idx, base = [], [], [], [], 0
-for k, (v, n, t) in enumerate(parts):
+for k, v, n, t in parts:
     print("part", k, len(v), "vertices")
     pos.append(v), nor.append(n), part.append(np.full(len(v), k, np.uint8)), idx.append(t + base)
     base += len(v)
@@ -151,4 +227,5 @@ with open(OUT, "wb") as f:
     f.write(part.tobytes())
     f.write(b"\0" * (-f.tell() % 4))
     f.write(idx.astype("<u2").tobytes())
+print("Top of the headband at y =", round(TOP, 3))
 print("Built", OUT.name, OUT.stat().st_size // 1024, "KB")
