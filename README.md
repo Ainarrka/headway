@@ -137,9 +137,9 @@ Results of our tests will be published here.
 ## Design
 
 - **One accent.** Blue means "HeadWay acts": the cursor, speech and the main button. Red is used only for asking for help. Everything else is stone, paper and ink.
-- **Targets.** Phrase buttons are at least 84 px high, the main controls 48 px or more, and text contrast is at least 4.5:1.
+- **Targets.** Phrase buttons are at least 88 px high on an upright phone (72 px when it is held sideways), keyboard keys 44 px (40 px sideways), the main controls 48 px or more, and text contrast is at least 4.5:1.
 - **Feedback.** A button fills with colour during a dwell click, and the phrase being spoken is shown large in blue.
-- **Motion.** Movement shows what the head, the cursor or the message does. In the app it lasts under half a second after a press. The site has a pause button, and with reduced motion or no WebGL both show still pictures.
+- **Motion.** Movement shows what the head, the cursor or the message does. In the app it lasts under half a second after a press; the head beside the conversation turns after the cursor and shows a blue wave while the phone speaks. The site has a pause button, and with reduced motion or no WebGL both show still pictures.
 - **Type.** Onest in light and regular weights, with all Kazakh letters. Without internet the system font is used.
 - The tokens are at the top of the `<style>` block in `app-src/template.html` and `site/index.html`.
 

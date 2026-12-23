@@ -55,7 +55,7 @@ async function Bust(canvas,url,opt={}){
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(buf,oI,ni),gl.STATIC_DRAW);
   gl.enable(gl.DEPTH_TEST);const U=n=>gl.getUniformLocation(P,n),u={h:U('h'),v:U('v'),f:U('f'),asp:U('asp'),ink:U('ink'),paper:U('paper'),acc:U('acc'),dens:U('dens'),m:U('m'),g:U('g'),lift:U('lift'),band:U('band')};
   const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255),R=Math.PI/180;
-  const INK=hex(opt.ink||'#1b1c1e'),PAPER=hex(opt.paper||'#fbfbf9'),ACC=hex(opt.accent||'#2447ff'),D_INK=hex('#e9e9e4'),D_PAPER=hex('#222327'),D_BAND=hex('#55575d'),D_ACC=hex('#5b77ff');
+  const INK=hex(opt.ink||'#1b1c1e'),PAPER=hex(opt.paper||'#fbfbf9'),ACC=hex(opt.accent||'#2f4fd0'),D_INK=hex('#e9e9e4'),D_PAPER=hex('#222327'),D_BAND=hex('#55575d'),D_ACC=hex('#5b77ff');
   const LIFT=[0,.22,1.2,.42,.62,.84,.84];gl.uniform1fv(u.lift,LIFT);
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);let S={},A=1;
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
