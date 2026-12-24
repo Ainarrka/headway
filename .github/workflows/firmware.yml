@@ -42,7 +42,7 @@ jobs:
 
       - name: Boot the sketches in the ESP32 emulator
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q libslirp0
+          sudo apt-get update -q && sudo apt-get install -y -q libslirp0 libsdl2-2.0-0
           mkdir -p "$RUNNER_TEMP/qemu"
           curl -sSfL https://github.com/espressif/qemu/releases/download/esp-develop-8.2.0-20240122/qemu-xtensa-softmmu-esp_develop_8.2.0_20240122-x86_64-linux-gnu.tar.xz \
             | tar xJ -C "$RUNNER_TEMP/qemu"
