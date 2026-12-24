@@ -37,10 +37,12 @@ jobs:
       - name: Compile the test sketches
         run: |
           for sketch in firmware/tests/*/; do
-            arduino-cli compile --fqbn esp32:esp32:esp32 --warnings default "$sketch"
+            arduino-cli compile --fqbn esp32:esp32:esp32 --warnings default --export-binaries "$sketch"
           done
 
       - uses: actions/upload-artifact@v4
         with:
           name: HeadWayMouse-esp32-firmware
-          path: firmware/HeadWayMouse/build/
+          path: |
+            firmware/HeadWayMouse/build/
+            firmware/tests/*/build/

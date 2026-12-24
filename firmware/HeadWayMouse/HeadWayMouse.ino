@@ -34,16 +34,28 @@
     - Короткое нажатие -> перекалибровка (держите голову прямо и неподвижно)
     - Долгое (1 с)     -> пауза / включить
 
+  Настройка без перепрошивки: Serial Monitor (115200), напишите букву и нажмите Enter.
+    o  датчик стоит другой стороной: повернуть оси на четверть оборота
+    +  курсор быстрее        -  курсор медленнее
+    d  показать, что чувствует датчик (ещё раз = выключить)
+    0  вернуть всё как было   ?  подсказка
+    Настройки остаются в памяти платы после выключения.
+
+  Если во время работы отошёл провод датчика, прошивка сама ждёт его и продолжает.
+
   Светодиод на плате (GPIO2):
     - Быстро мигает   -> калибровка, не двигайтесь
     - Медленно мигает -> ждёт подключения по Bluetooth
     - Горит           -> подключено, работает
     - Короткие вспышки раз в 2 с -> пауза
     - Часто мигает     -> режим прокрутки
+    - Три вспышки и пауза -> датчик не отвечает, проверьте провода
 */
 
 #include <Wire.h>
 #include <BleMouse.h>
+#include <BLEDevice.h>
+#include <Preferences.h>
 
 // ======================= НАСТРОЙКИ =======================
 
@@ -107,11 +119,17 @@ bool DEBUG_AXES = false;
 
 BleMouse bleMouse("HeadWay", "HeadWay", 100);
 
-const uint8_t MPU_ADDR = 0x68;           // если AD0 подключён к 3.3V — 0x69
+uint8_t mpuAddr = 0x68;                  // 0x69, если AD0 подключён к 3.3V; находится сам
 const float GYRO_LSB_PER_DPS = 65.5;     // диапазон ±500 °/с
 const unsigned long LOOP_MS = 10;        // 100 раз в секунду
 
-float gyroBias[3] = {0, 0, 0};
+float gyroBias[3] = {0, 0, 0};           // ошибка гироскопа в покое, в осях датчика
+
+// То, что меняется буквами из Serial Monitor и хранится в памяти платы
+Preferences prefs;
+int   mountTurn = 0;                     // на сколько четвертей оборота повёрнут датчик
+bool  mountFlipped = false;              // лежит чипом вниз, определяется само
+float speedFactor = 1.0;                 // общая скорость курсора
 float vx = 0, vy = 0;                    // сглаженная скорость
 float accX = 0, accY = 0;                // дробные остатки пикселей
 bool paused = false;
@@ -141,38 +159,72 @@ bool tiltPauseDone = false;
 // ---------- MPU6050 ----------
 
 void mpuWrite(uint8_t reg, uint8_t val) {
-  Wire.beginTransmission(MPU_ADDR);
+  Wire.beginTransmission(mpuAddr);
   Wire.write(reg);
   Wire.write(val);
   Wire.endTransmission();
 }
 
+// Ищет датчик на двух пинах и по обоим возможным адресам
+bool mpuFind(int sda, int scl) {
+  Wire.end();
+  Wire.begin(sda, scl);
+  Wire.setClock(100000);                 // медленнее, зато надёжно с длинными проводами
+  Wire.setTimeOut(20);
+  for (uint8_t addr = 0x68; addr <= 0x69; addr++) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) { mpuAddr = addr; return true; }
+  }
+  return false;
+}
+
 bool mpuInit() {
-  Wire.begin(PIN_SDA, PIN_SCL);
-  Wire.setClock(400000);
-  Wire.beginTransmission(MPU_ADDR);
-  if (Wire.endTransmission() != 0) return false;
+  // Перепутанные SDA и SCL не страшны: пробуем и наоборот
+  if (!mpuFind(PIN_SDA, PIN_SCL) && !mpuFind(PIN_SCL, PIN_SDA)) return false;
   mpuWrite(0x6B, 0x01);  // проснуться, тактирование от гироскопа
   delay(50);
   mpuWrite(0x1A, 0x03);  // цифровой фильтр ~44 Гц, убирает дрожь
   mpuWrite(0x1B, 0x08);  // гироскоп ±500 °/с
   mpuWrite(0x1C, 0x00);  // акселерометр ±2g
+  delay(50);
   return true;
 }
 
-// acc в g, gyro в °/с
+// acc в g, gyro в °/с, в осях самого датчика
 bool mpuRead(float acc[3], float gyro[3]) {
-  Wire.beginTransmission(MPU_ADDR);
+  Wire.beginTransmission(mpuAddr);
   Wire.write(0x3B);
   if (Wire.endTransmission(false) != 0) return false;
-  if (Wire.requestFrom((int)MPU_ADDR, 14) != 14) return false;
+  if (Wire.requestFrom((int)mpuAddr, 14) != 14) return false;
   int16_t raw[7];
-  for (int i = 0; i < 7; i++) raw[i] = (Wire.read() << 8) | Wire.read();
+  for (int i = 0; i < 7; i++) {
+    int high = Wire.read();
+    int low = Wire.read();
+    raw[i] = (int16_t)((high << 8) | low);
+  }
+  // Одни нули приходят, если датчик терял питание и уснул
+  if (raw[0] == 0 && raw[1] == 0 && raw[2] == 0) return false;
   for (int i = 0; i < 3; i++) {
     acc[i]  = raw[i] / 16384.0;
     gyro[i] = raw[4 + i] / GYRO_LSB_PER_DPS;   // raw[3] — температура
   }
   return true;
+}
+
+// Пока датчика нет, три вспышки и новая попытка. Возвращается, когда датчик ответил.
+void waitForSensor() {
+  while (!mpuInit()) {
+    Serial.println("MPU6050 не найден! Проверьте провода: VCC-3V3, GND-GND, SCL-22, SDA-21.");
+    for (int i = 0; i < 6; i++) { digitalWrite(PIN_LED, i % 2 == 0); delay(150); }
+    delay(800);
+  }
+  Serial.println("Датчик на связи");
+}
+
+// Переводит оси датчика в оси головы, если датчик закреплён другой стороной
+void applyMount(float v[3]) {
+  if (mountFlipped) { v[0] = -v[0]; v[2] = -v[2]; }
+  for (int i = 0; i < mountTurn; i++) { float x = v[0]; v[0] = v[1]; v[1] = -x; }
 }
 
 // ---------- Положение головы ----------
@@ -285,23 +337,47 @@ void ledUpdate() {
 
 void calibrate() {
   Serial.println("Калибровка: держите голову прямо и неподвижно...");
-  const int N = 300;                 // ~1.5 секунды
-  float sumG[3] = {0, 0, 0};
-  float sumA[3] = {0, 0, 0};
-  int got = 0;
-  for (int i = 0; i < N; i++) {
-    float a[3], g[3];
-    if (mpuRead(a, g)) {
-      for (int k = 0; k < 3; k++) { sumG[k] += g[k]; sumA[k] += a[k]; }
-      got++;
+  const int N = 200;                 // ~1.5 секунды
+  const int TRIES = 4;
+  const float STILL_DPS = 6.0;       // разброс больше = голова двигалась
+  float bestSpread = 1e9;
+  float up[3] = {0, 0, 1};
+
+  // Если голова двигалась, пробуем ещё раз и берём самую спокойную попытку
+  for (int attempt = 0; attempt < TRIES && bestSpread > STILL_DPS; attempt++) {
+    if (attempt > 0) Serial.println("Было движение, пробую ещё раз...");
+    float sumG[3] = {0, 0, 0}, sumA[3] = {0, 0, 0};
+    float low[3] = {1e9, 1e9, 1e9}, high[3] = {-1e9, -1e9, -1e9};
+    int got = 0;
+    for (int i = 0; i < N; i++) {
+      float a[3], g[3];
+      if (mpuRead(a, g)) {
+        for (int k = 0; k < 3; k++) {
+          sumG[k] += g[k]; sumA[k] += a[k];
+          low[k] = min(low[k], g[k]); high[k] = max(high[k], g[k]);
+        }
+        got++;
+      }
+      digitalWrite(PIN_LED, (i / 10) % 2);   // быстрое мигание
+      delay(5);
     }
-    digitalWrite(PIN_LED, (i / 10) % 2);   // быстрое мигание
-    delay(5);
+    if (got < N / 2) continue;
+    float spread = max(high[0] - low[0], max(high[1] - low[1], high[2] - low[2]));
+    if (spread < bestSpread) {
+      bestSpread = spread;
+      for (int k = 0; k < 3; k++) { gyroBias[k] = sumG[k] / got; up[k] = sumA[k] / got; }
+    }
   }
-  if (got > 0) {
-    for (int k = 0; k < 3; k++) gyroBias[k] = sumG[k] / got;
-    setNeutral(sumA);                      // важно только направление
+
+  // Чипом вниз или вверх: видно по силе тяжести, если человек сидит.
+  // Если лежит, оставляем то, что запомнили раньше.
+  bool flipped = up[2] < -0.7 ? true : up[2] > 0.7 ? false : mountFlipped;
+  if (flipped != mountFlipped) {
+    mountFlipped = flipped;
+    prefs.putBool("flip", flipped);
   }
+  applyMount(up);
+  setNeutral(up);                        // важно только направление
   vx = vy = accX = accY = 0;
   tiltDir = 0;
   scrolling = false;
@@ -346,6 +422,13 @@ void handleButton() {
 
 // ---------- Клик наклоном ----------
 
+// Держим кнопку 40 мс, как палец: слишком короткое нажатие телефон может пропустить
+void clickMouse(uint8_t button) {
+  bleMouse.press(button);
+  delay(40);
+  bleMouse.release(button);
+}
+
 // Возвращает true, пока голова наклонена (тогда курсор замораживаем,
 // чтобы клик попал туда, куда человек целился).
 bool handleTilt(float d) {
@@ -383,8 +466,8 @@ bool handleTilt(float d) {
   if (fabs(d) < TILT_RELEASE_DEG) {           // голова вернулась
     if (!paused && !tiltPauseDone && held >= TILT_MIN_MS && held <= TILT_MAX_MS
         && bleMouse.isConnected()) {
-      if (tiltDir == 1) { bleMouse.click(MOUSE_LEFT);  Serial.println("Клик"); }
-      else              { bleMouse.click(MOUSE_RIGHT); Serial.println("Правый клик"); }
+      if (tiltDir == 1) { clickMouse(MOUSE_LEFT);  Serial.println("Клик"); }
+      else              { clickMouse(MOUSE_RIGHT); Serial.println("Правый клик"); }
     }
     tiltDir = 0;
     return false;
@@ -403,8 +486,8 @@ float shape(float rate) {
 }
 
 void moveCursor(float yawRate, float pitchRate) {
-  float tx = shape(yawRate)   * SENSITIVITY_X;
-  float ty = shape(pitchRate) * SENSITIVITY_Y;
+  float tx = shape(yawRate)   * SENSITIVITY_X * speedFactor;
+  float ty = shape(pitchRate) * SENSITIVITY_Y * speedFactor;
   vx += SMOOTHING * (tx - vx);
   vy += SMOOTHING * (ty - vy);
 
@@ -445,11 +528,78 @@ void handleScroll(float dt) {
   }
 }
 
-// Медленно подстраиваем ноль гироскопа, когда голова неподвижна,
-// чтобы курсор не уплывал при нагреве датчика.
+// Подстраиваем ноль гироскопа, когда голова неподвижна, чтобы курсор не уплывал.
 void trackBias(const float g[3], const float gc[3]) {
+  // Медленно: ошибка чуть меняется, пока датчик греется
   if (fabs(gc[0]) < 1.0 && fabs(gc[1]) < 1.0 && fabs(gc[2]) < 1.0) {
     for (int k = 0; k < 3; k++) gyroBias[k] += 0.002 * (g[k] - gyroBias[k]);
+  }
+
+  // Сразу: две секунды идеально ровных показаний бывают только в покое. Если при этом
+  // выходит не ноль, значит, калибровка была неточной.
+  const float STEADY_DPS = 1.0, MAX_FIX_DPS = 15.0;
+  static float low[3], high[3], sum[3];
+  static int n = 0;
+  if (n == 0) for (int k = 0; k < 3; k++) { low[k] = high[k] = g[k]; sum[k] = 0; }
+  bool steady = true;
+  for (int k = 0; k < 3; k++) {
+    low[k] = min(low[k], g[k]); high[k] = max(high[k], g[k]);
+    sum[k] += g[k];
+    if (high[k] - low[k] > STEADY_DPS || fabs(gc[k]) > MAX_FIX_DPS) steady = false;
+  }
+  n++;
+  if (!steady) { n = 0; return; }
+  if (n == 200) {
+    for (int k = 0; k < 3; k++) gyroBias[k] = sum[k] / n;
+    n = 0;
+  }
+}
+
+// ---------- Настройка из Serial Monitor ----------
+
+void printHelp() {
+  Serial.println("Буквы: o = датчик стоит другой стороной, + быстрее, - медленнее,");
+  Serial.println("       d = показать датчик, 0 = вернуть как было, ? = подсказка");
+}
+
+void handleSerial() {
+  while (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == 'o') {
+      mountTurn = (mountTurn + 1) % 4;
+      prefs.putInt("turn", mountTurn);
+      Serial.printf("Оси повёрнуты на %d градусов. Замрите на 2 секунды.\n", mountTurn * 90);
+      calibrate();
+    } else if (c == '+' || c == '-') {
+      speedFactor = constrain(speedFactor * (c == '+' ? 1.25f : 0.8f), 0.2f, 4.0f);
+      prefs.putFloat("speed", speedFactor);
+      Serial.printf("Скорость курсора: %d%%\n", (int)roundf(speedFactor * 100));
+    } else if (c == 'd') {
+      DEBUG_AXES = !DEBUG_AXES;
+    } else if (c == '0') {
+      prefs.clear();
+      mountTurn = 0;
+      mountFlipped = false;
+      speedFactor = 1.0;
+      Serial.println("Настройки сброшены. Замрите на 2 секунды.");
+      calibrate();
+    } else if (c == '?') {
+      printHelp();
+    }
+  }
+}
+
+// ---------- Bluetooth ----------
+
+// Библиотека сама не показывает устройство снова после отключения,
+// и телефон больше не нашёл бы его до перезапуска платы.
+void keepVisible(bool connected) {
+  static unsigned long lostAt = 0;
+  if (connected) { lostAt = 0; return; }
+  if (wasConnected) lostAt = millis();
+  if (lostAt != 0 && millis() - lostAt > 500) {
+    lostAt = 0;
+    BLEDevice::startAdvertising();
   }
 }
 
@@ -460,17 +610,17 @@ void setup() {
   pinMode(PIN_LED, OUTPUT);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
 
-  if (!mpuInit()) {
-    Serial.println("MPU6050 не найден! Проверьте провода SDA/SCL и питание 3.3V.");
-    while (true) {                       // SOS-мигание: ошибка датчика
-      for (int i = 0; i < 6; i++) { digitalWrite(PIN_LED, i % 2 == 0); delay(150); }
-      delay(800);
-    }
-  }
+  prefs.begin("headway", false);
+  mountTurn = constrain(prefs.getInt("turn", 0), 0, 3);
+  mountFlipped = prefs.getBool("flip", false);
+  speedFactor = constrain(prefs.getFloat("speed", 1.0f), 0.2f, 4.0f);
+
+  waitForSensor();
   delay(500);
   calibrate();
   bleMouse.begin();
   Serial.println("Bluetooth включён, ищите устройство \"HeadWay\".");
+  printHelp();
 }
 
 void loop() {
@@ -481,11 +631,24 @@ void loop() {
   last = now;
 
   handleButton();
+  handleSerial();
 
   float a[3], g[3], gc[3];
-  if (!mpuRead(a, g)) return;
+  static int misses = 0;
+  if (!mpuRead(a, g)) {
+    if (++misses >= 20) {                  // молчит дольше 0,2 секунды
+      Serial.println("Датчик пропал, жду его...");
+      waitForSensor();
+      calibrate();
+      misses = 0;
+    }
+    return;
+  }
+  misses = 0;
   for (int k = 0; k < 3; k++) gc[k] = g[k] - gyroBias[k];
   trackBias(g, gc);
+  applyMount(a);
+  applyMount(gc);
   updateHead(a, gc, dt);
 
   if (DEBUG_AXES) {
@@ -500,6 +663,7 @@ void loop() {
   bool connected = bleMouse.isConnected();
   if (connected && !wasConnected) Serial.println("Подключено!");
   if (!connected && wasConnected) Serial.println("Отключено, жду подключения...");
+  keepVisible(connected);
   wasConnected = connected;
 
   ledUpdate();
